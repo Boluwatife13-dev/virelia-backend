@@ -10,6 +10,7 @@ import (
 	"virelia/internal/auth"
 	"virelia/internal/directory"
 	"virelia/internal/facilities"
+	"virelia/internal/files"
 	"virelia/internal/guardians"
 	"virelia/internal/keys"
 	"virelia/internal/notify"
@@ -17,22 +18,27 @@ import (
 	"virelia/internal/platform/config"
 	"virelia/internal/platform/crypt"
 	"virelia/internal/records"
+	"virelia/internal/referrals"
 	"virelia/internal/staff"
 	"virelia/internal/transfers"
 )
 
+// services holds one of each module, ready to use.
 type services struct {
-	auth         *auth.Service
-	staff        *staff.Service
-	facilities   *facilities.Service
-	patients     *patients.Service
-	guardians    *guardians.Service
-	keys         *keys.Service
-	audit        *audit.Service
+	auth       *auth.Service
+	staff      *staff.Service
+	facilities *facilities.Service
+	patients   *patients.Service
+	guardians  *guardians.Service
+	keys       *keys.Service
+	audit      *audit.Service
+
 	directory    *directory.Service
 	appointments *appointments.Service
 	records      *records.Service
 	transfers    *transfers.Service
+	referrals    *referrals.Service
+	files        *files.Service
 }
 
 func buildServices(
@@ -79,6 +85,8 @@ func buildServices(
 		authService,
 	)
 
+	// The browser page's address must be listed,
+	// or the key login is refused.
 	origins := append(
 		cfg.FrontendURLs,
 		"http://localhost:"+cfg.Port,
@@ -94,6 +102,10 @@ func buildServices(
 		log.Fatal(err)
 	}
 
+	appointmentService := appointments.NewService(
+		appointments.NewRepository(db),
+	)
+
 	return services{
 		auth:       authService,
 		staff:      staffService,
@@ -102,18 +114,28 @@ func buildServices(
 		guardians:  guardianService,
 		keys:       keyService,
 		audit:      audit.NewService(audit.NewRepository(db)),
+
 		directory: directory.NewService(
 			directory.NewRepository(db),
 		),
 
-		appointments: appointments.NewService(
-			appointments.NewRepository(db),
-		),
+		appointments: appointmentService,
+
 		records: records.NewService(
 			records.NewRepository(db),
 		),
+
 		transfers: transfers.NewService(
 			transfers.NewRepository(db),
+		),
+
+		referrals: referrals.NewService(
+			referrals.NewRepository(db),
+			appointmentService,
+		),
+
+		files: files.NewService(
+			files.NewRepository(db),
 		),
 	}
 }

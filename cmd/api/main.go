@@ -1,12 +1,15 @@
 package main
 
 import (
+	"context"
 	"log"
 
 	"github.com/gin-gonic/gin"
 
+	"virelia/internal/notify"
 	"virelia/internal/platform/config"
 	"virelia/internal/platform/database"
+	"virelia/internal/platform/jobs"
 	mw "virelia/internal/platform/middleware"
 )
 
@@ -20,6 +23,12 @@ func main() {
 	defer db.Close()
 
 	log.Println("Connected to PostgreSQL")
+
+	mailer := notify.Brevo{
+		APIKey: cfg.BrevoAPIKey,
+		From:   cfg.EmailFrom,
+	}
+	go jobs.Start(context.Background(), db, mailer)
 
 	router := gin.Default()
 
