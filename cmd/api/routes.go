@@ -54,6 +54,7 @@ func setupRoutes(
 	guardians.Routes(api, s.guardians, login, frontDesk)
 
 	facilities.Routes(api, s.facilities, login, platformAdmin)
+	facilities.PublicRoutes(api, s.facilities)
 	staff.PlatformRoutes(api, s.staff, login, platformAdmin)
 
 	keys.Routes(api, s.keys, login, platformAdmin)
