@@ -18,6 +18,7 @@ import (
 	"virelia/internal/platform/crypt"
 	"virelia/internal/records"
 	"virelia/internal/staff"
+	"virelia/internal/transfers"
 )
 
 type services struct {
@@ -31,6 +32,7 @@ type services struct {
 	directory    *directory.Service
 	appointments *appointments.Service
 	records      *records.Service
+	transfers    *transfers.Service
 }
 
 func buildServices(
@@ -109,6 +111,9 @@ func buildServices(
 		),
 		records: records.NewService(
 			records.NewRepository(db),
+		),
+		transfers: transfers.NewService(
+			transfers.NewRepository(db),
 		),
 	}
 }

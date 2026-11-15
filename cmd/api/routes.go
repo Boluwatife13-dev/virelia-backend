@@ -18,6 +18,7 @@ import (
 	mw "virelia/internal/platform/middleware"
 	"virelia/internal/records"
 	"virelia/internal/staff"
+	"virelia/internal/transfers"
 	"virelia/web"
 )
 
@@ -62,11 +63,13 @@ func setupRoutes(
 	directory.Routes(api, s.directory, login, doctor)
 
 	appointments.PublicRoutes(api, s.appointments)
-	appointments.PatientRoutes(api, s.appointments, login, patient)
+	appointments.PatientRoutes(api, s.appointments, s.transfers, login, patient)
 	appointments.DeskRoutes(api, s.appointments, login, frontDesk)
 	appointments.DoctorRoutes(api, s.appointments, login, doctor)
 	records.PatientRoutes(api, s.records, login, patient)
 	records.DoctorRoutes(api, s.records, s.audit, login, doctor)
+	transfers.PatientRoutes(api, s.transfers, login, patient)
+	transfers.AdminRoutes(api, s.transfers, login, hospitalAdmin)
 	audit.PatientRoutes(api, s.audit, login, patient)
 	audit.HospitalRoutes(api, s.audit, login, hospitalAdmin)
 	audit.PlatformRoutes(api, s.audit, login, platformAdmin)

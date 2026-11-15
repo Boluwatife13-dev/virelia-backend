@@ -27,6 +27,7 @@ func PublicRoutes(r *gin.RouterGroup, s *Service) {
 func PatientRoutes(
 	r *gin.RouterGroup,
 	s *Service,
+	sharer Sharer,
 	guards ...gin.HandlerFunc,
 ) {
 	m := r.Group("/me/appointments", guards...)
@@ -37,17 +38,7 @@ func PatientRoutes(
 		send(c, list, err)
 	})
 
-	m.POST("", func(c *gin.Context) {
-		var req BookRequest
-
-		if !httpx.Bind(c, &req) {
-			return
-		}
-
-		id, err := s.BookForMe(c, c.GetString("user_id"), req)
-
-		booked(c, id, err)
-	})
+	m.POST("", bookMine(s, sharer))
 
 	m.POST("/:id/cancel", func(c *gin.Context) {
 		var req CancelRequest

@@ -25,9 +25,10 @@ type Slot struct {
 }
 
 type BookRequest struct {
-	DoctorID string    `json:"doctor_id" binding:"required,uuid"`
-	StartsAt time.Time `json:"starts_at" binding:"required"`
-	Reason   string    `json:"reason" binding:"max=300"`
+	DoctorID     string    `json:"doctor_id" binding:"required,uuid"`
+	StartsAt     time.Time `json:"starts_at" binding:"required"`
+	Reason       string    `json:"reason" binding:"max=300"`
+	ShareRecords bool      `json:"share_records"`
 }
 
 type DeskBookRequest struct {
