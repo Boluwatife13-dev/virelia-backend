@@ -18,7 +18,9 @@ type Search struct {
 	State      string
 	FacilityID string
 	Name       string
+	MaxFee     int
 }
+
 
 type ProfileRequest struct {
 	FeeNaira    int    `json:"fee_naira" binding:"min=0,max=10000000"`

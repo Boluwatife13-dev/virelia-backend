@@ -1,6 +1,8 @@
 package directory
 
 import (
+	"strconv"
+
 	"github.com/gin-gonic/gin"
 
 	"virelia/internal/platform/httpx"
@@ -22,6 +24,8 @@ func Routes(
 			FacilityID: c.Query("facility_id"),
 			Name:       c.Query("name"),
 		}
+
+		q.MaxFee, _ = strconv.Atoi(c.Query("max_fee"))
 
 		list, err := s.Search(c, q)
 

@@ -2,11 +2,12 @@ package httpx
 
 import (
 	"errors"
+	"log"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// Bind reads the JSON body. On failure it replies 400.
 func Bind(c *gin.Context, req any) bool {
 	err := c.ShouldBindJSON(req)
 	if err != nil {
@@ -31,6 +32,15 @@ func Respond(
 			return
 		}
 	}
+
+	var pgErr *pgconn.PgError
+
+	if errors.As(err, &pgErr) && pgErr.Code == "22P02" {
+		c.JSON(404, gin.H{"error": "not found"})
+		return
+	}
+
+	log.Printf("%s %s failed: %v", c.Request.Method, c.Request.URL.Path, err)
 
 	c.JSON(500, gin.H{"error": "something went wrong"})
 }

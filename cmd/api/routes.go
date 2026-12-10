@@ -32,6 +32,9 @@ func setupRoutes(
 	s := buildServices(db, cfg)
 
 	router.GET("/health", health(db))
+		router.NoRoute(func(c *gin.Context) {
+		c.JSON(404, gin.H{"error": "not found"})
+	})
 
 	api := router.Group("/api/v1")
 
@@ -70,12 +73,14 @@ func setupRoutes(
 	appointments.DoctorRoutes(api, s.appointments, login, doctor)
 	records.PatientRoutes(api, s.records, login, patient)
 	records.DoctorRoutes(api, s.records, s.audit, login, doctor)
+		records.AdminRoutes(api, s.records, login, hospitalAdmin)
 	transfers.PatientRoutes(api, s.transfers, login, patient)
 	transfers.AdminRoutes(api, s.transfers, login, hospitalAdmin)
 	transfers.ConsentRoutes(api, s.transfers, login, patient, frontDesk, hospitalAdmin)
 	referrals.Routes(api, s.referrals, login, patient, doctor, frontDesk, hospitalAdmin)
 	files.PatientRoutes(api, s.files, login, patient)
 	files.DoctorRoutes(api, s.files, s.audit, login, doctor)
+		files.HospitalRoutes(api, s.files, login, hospitalAdmin)
 	audit.PatientRoutes(api, s.audit, login, patient)
 	audit.HospitalRoutes(api, s.audit, login, hospitalAdmin)
 	audit.PlatformRoutes(api, s.audit, login, platformAdmin)

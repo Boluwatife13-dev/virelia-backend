@@ -35,6 +35,7 @@ const searchDoctors = `
 	AND f.status = 'approved'
 	AND p.accepting
 	AND ($1 = '' OR s.specialty ILIKE '%' || $1 || '%')
+		AND ($5 <= 0 OR p.fee_naira <= $5)
 	AND ($2 = '' OR f.state ILIKE $2)
 	AND ($3 = '' OR f.id = NULLIF($3, '')::uuid)
 	AND ($4 = '' OR s.first_name || ' ' || s.last_name ILIKE '%' || $4 || '%')
@@ -52,7 +53,9 @@ func (r *Repository) Search(
 		q.State,
 		q.FacilityID,
 		q.Name,
+		q.MaxFee,
 	)
+	
 
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[Doctor])
 }
