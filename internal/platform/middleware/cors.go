@@ -23,7 +23,7 @@ func CORS(allowed []string) gin.HandlerFunc {
 
 			h.Set(
 				"Access-Control-Allow-Headers",
-				"Authorization, Content-Type",
+								"Authorization, Content-Type, X-Challenge-Token",
 			)
 		}
 

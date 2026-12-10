@@ -1,0 +1,14 @@
+.code {
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 10px;
+}
+
+.ghost {
+  width: 100%;
+  margin-top: 12px;
+  color: var(--blue);
+  background: transparent;
+  border: 1px solid var(--line);
+}

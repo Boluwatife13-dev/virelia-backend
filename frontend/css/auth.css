@@ -1,0 +1,168 @@
+.auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(233, 185, 73, 0.25), transparent 40%),
+    linear-gradient(135deg, var(--navy), var(--blue));
+}
+
+.side .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.side h2 {
+  max-width: 420px;
+  font-size: 36px;
+}
+
+.side p,
+.side li {
+  color: #C9D5F2;
+}
+
+.side ul {
+  padding: 0;
+  list-style: none;
+}
+
+.side li {
+  padding: 6px 0;
+}
+
+.side li::before {
+  content: "✓  ";
+  color: var(--gold);
+}
+
+.form-area {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+
+.form-area .theme-toggle {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+}
+
+.box {
+  width: 100%;
+  max-width: 420px;
+}
+
+.box h1 {
+  margin: 0 0 6px;
+  font-size: 32px;
+}
+
+.lead {
+  margin: 0 0 28px;
+  color: var(--muted);
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 13px 14px;
+  margin-bottom: 16px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--tint);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.box .btn {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.links a {
+  font-weight: 600;
+  color: var(--blue);
+}
+
+#alert {
+  margin-bottom: 16px;
+}
+
+.error,
+.success {
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+
+.error {
+  color: #D93636;
+  background: rgba(217, 54, 54, 0.1);
+}
+
+.success {
+  color: var(--blue);
+  background: var(--tint);
+}
+
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    padding: 24px;
+  }
+
+  .side div,
+  .side small {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

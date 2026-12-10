@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register your hospital | Virelia</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/apply-hospital.css">
+</head>
+<body>
+  <main class="auth">
+    <aside class="side">
+      <a href="index.html" class="brand">
+        <span class="mark">V</span> Virelia
+      </a>
+
+      <div>
+        <h2>Bring your hospital onto Virelia.</h2>
+        <ul>
+          <li>Verified by two separate reviewers</li>
+          <li>Invite doctors and front desk staff</li>
+          <li>Request records with patient consent</li>
+        </ul>
+      </div>
+
+      <small>© 2026 Virelia</small>
+    </aside>
+
+    <section class="form-area">
+      <button class="theme-toggle" id="theme">◐</button>
+
+      <div class="box">
+        <h1>Register your hospital</h1>
+        <p class="lead">We review every application before it goes live.</p>
+
+        <div id="alert" hidden></div>
+
+        <form id="apply-form">
+          <h3>Facility</h3>
+
+          <label for="name">Facility name</label>
+          <input id="name" name="name" required>
+
+          <div class="row">
+            <div>
+              <label for="type">Type</label>
+              <select id="type" name="type" required>
+                <option value="">Select</option>
+                <option value="hospital">Hospital</option>
+                <option value="clinic">Clinic</option>
+                <option value="primary_health_centre">Primary health centre</option>
+              </select>
+            </div>
+            <div>
+              <label for="state">State</label>
+              <input id="state" name="state" placeholder="Lagos" required>
+            </div>
+          </div>
+
+          <label for="address">Address</label>
+          <input id="address" name="address" required>
+
+          <div class="row">
+            <div>
+              <label for="licence_number">Licence number</label>
+              <input id="licence_number" name="licence_number" required>
+            </div>
+            <div>
+              <label for="licence_expires_at">Licence expiry</label>
+              <input id="licence_expires_at" name="licence_expires_at"
+                     type="date" required>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="email">Facility email</label>
+              <input id="email" name="email" type="email" required>
+            </div>
+            <div>
+              <label for="phone">Facility phone</label>
+              <input id="phone" name="phone" type="tel"
+                     placeholder="08012345678" required>
+            </div>
+          </div>
+
+          <h3>Hospital admin</h3>
+          <p class="note">This person gets the invite once you're approved.</p>
+
+          <div class="row">
+            <div>
+              <label for="admin_first_name">First name</label>
+              <input id="admin_first_name" name="admin_first_name" required>
+            </div>
+            <div>
+              <label for="admin_last_name">Last name</label>
+              <input id="admin_last_name" name="admin_last_name" required>
+            </div>
+          </div>
+
+          <label for="admin_email">Admin email</label>
+          <input id="admin_email" name="admin_email" type="email" required>
+
+          <button class="btn btn-primary" type="submit">Submit application</button>
+        </form>
+
+        <div class="links">
+          <a href="hospitals.html">Back to For hospitals</a>
+          <a href="staff-login.html">Staff login</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/form.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/apply-hospital.js"></script>
+</body>
+</html>

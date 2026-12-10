@@ -1,0 +1,15 @@
+.side {
+  background:
+    radial-gradient(circle at 10% 90%, rgba(233, 185, 73, 0.25), transparent 40%),
+    linear-gradient(160deg, #07142F, var(--navy));
+}
+
+.box {
+  padding: 36px;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+input {
+  background: var(--bg);
+}

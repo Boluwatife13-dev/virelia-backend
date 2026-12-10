@@ -1,0 +1,13 @@
+.forgot {
+  display: block;
+  margin: -6px 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--blue);
+}
+.side {
+  background:
+    linear-gradient(160deg, rgba(11, 30, 70, 0.92), rgba(31, 79, 209, 0.55)),
+    url("../images/login.jpg") center / cover;
+}

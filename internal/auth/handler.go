@@ -108,10 +108,8 @@ func Routes(
 	a.GET("/me", requireLogin, func(c ctx) {
 		id := c.GetString("user_id")
 
-		user, patient, err := s.Me(c, id)
+		profile, err := s.Me(c, id)
 
-		data := gin.H{"user": user, "patient": patient}
-
-		respond(c, 200, data, err)
+		respond(c, 200, profile, err)
 	})
 }

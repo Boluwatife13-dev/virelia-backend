@@ -1,0 +1,1 @@
+ALTER TABLE facilities DROP CONSTRAINT IF EXISTS facilities_two_person;

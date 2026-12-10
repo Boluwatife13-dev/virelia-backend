@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Virelia</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="top">
+    <a href="dashboard.html" class="brand">
+      <span class="mark">V</span> Virelia
+    </a>
+
+    <div class="top-actions">
+      <button class="theme-toggle" id="theme">◐</button>
+      <button class="btn btn-light" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <main class="dash">
+    <section class="welcome">
+      <p>Welcome back</p>
+      <h1 id="greeting">Loading...</h1>
+      <span class="role" id="role"></span>
+    </section>
+
+    <div id="alert" hidden></div>
+
+    <section class="tiles">
+      <div class="tile">
+        <h3>Appointments</h3>
+        <p>Book and manage your visits.</p>
+        <span>Coming soon</span>
+      </div>
+      <div class="tile">
+        <h3>Records</h3>
+        <p>Results, prescriptions and notes.</p>
+        <span>Coming soon</span>
+      </div>
+      <div class="tile">
+        <h3>Transfers</h3>
+        <p>Approve hospital requests.</p>
+        <span>Coming soon</span>
+      </div>
+    </section>
+
+    <section class="profile">
+      <h2>Your profile</h2>
+      <div class="field">
+        <small>Full name</small>
+        <p id="name">-</p>
+      </div>
+      <div class="field">
+        <small>Email</small>
+        <p id="email">-</p>
+      </div>
+      <div class="field">
+        <small>Phone</small>
+        <p id="phone">-</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/form.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

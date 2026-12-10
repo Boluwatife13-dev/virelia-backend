@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accept invite | Virelia</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/accept-invite.css">
+</head>
+<body>
+  <main class="auth">
+    <aside class="side">
+      <a href="index.html" class="brand">
+        <span class="mark">V</span> Virelia
+      </a>
+
+      <div>
+        <h2>Your hospital has invited you to Virelia.</h2>
+        <ul>
+        <li>Two-step login for every staff member</li>
+        <li>Request records with patient consent</li>
+        <li>Every action is logged</li>
+        </ul>
+      </div>
+
+      <small>© 2026 Virelia</small>
+    </aside>
+
+    <section class="form-area">
+      <button class="theme-toggle" id="theme">◐</button>
+
+      <div class="box">
+        <h1>Accept your invite</h1>
+        <p class="lead">Add your phone number and choose a password.</p>
+
+        <div id="alert" hidden></div>
+
+        <form id="invite-form">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel"
+                 placeholder="08012345678" required>
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password"
+                 minlength="8" required>
+
+          <label for="confirm_password">Confirm password</label>
+          <input id="confirm_password" name="confirm_password"
+                 type="password" required>
+
+          <button class="btn btn-primary" type="submit">Activate account</button>
+        </form>
+
+        <div class="links">
+          <span>Already set up? <a href="staff-login.html">Staff login</a></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/form.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/accept-invite.js"></script>
+</body>
+</html>

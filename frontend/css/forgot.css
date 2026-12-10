@@ -1,0 +1,9 @@
+.box {
+  padding: 36px;
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+input {
+  background: var(--bg);
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Platform admin | Virelia</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="top">
+    <a href="admin.html" class="brand">
+      <span class="mark">V</span> Virelia
+      <small>Platform admin</small>
+    </a>
+
+    <div class="top-actions">
+      <span id="admin-name"></span>
+      <button class="theme-toggle" id="theme">◐</button>
+      <button class="btn btn-light" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Hospital applications</h1>
+      <p>Review each hospital's details, then approve or reject it.</p>
+    </section>
+
+    <div id="alert" hidden></div>
+
+    <section class="stats">
+      <div class="stat">
+        <b id="count-pending">0</b>
+        <span>Waiting for review</span>
+      </div>
+      <div class="stat">
+        <b id="count-approved">0</b>
+        <span>Approved</span>
+      </div>
+      <div class="stat">
+        <b id="count-rejected">0</b>
+        <span>Rejected</span>
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabs">
+      <button data-filter="pending" class="active">Pending</button>
+      <button data-filter="approved">Approved</button>
+      <button data-filter="rejected">Rejected</button>
+      <button data-filter="all">All</button>
+    </nav>
+
+    <section id="list" class="list">
+      <p class="empty">Loading hospitals...</p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/form.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

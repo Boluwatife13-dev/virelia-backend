@@ -1,0 +1,52 @@
+.faq {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.group {
+  margin-bottom: 40px;
+}
+
+.group h2 {
+  font-size: 24px;
+  color: var(--blue);
+}
+
+details {
+  margin-bottom: 12px;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+details[open] {
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details p {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.still {
+  padding: 40px;
+  text-align: center;
+  background: var(--tint);
+  border-radius: 20px;
+}
+
+.still h3 {
+  margin-top: 0;
+  font-size: 24px;
+}
+
+.still p {
+  color: var(--muted);
+}

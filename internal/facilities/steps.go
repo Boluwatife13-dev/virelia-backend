@@ -18,19 +18,19 @@ func (r *Repository) Check(
 		id, adminID, note)
 }
 
+
 func (r *Repository) Approve(
 	ctx context.Context,
 	id, adminID string,
 ) (*Facility, error) {
-	return r.update(ctx, ErrNeedsSecond, `
+	return r.update(ctx, ErrNotPending, `
         UPDATE facilities SET
             status = 'approved',
             reviewed_by = $2,
             reviewed_at = now(),
             updated_at = now()
         WHERE id = $1
-        AND status = 'checked'
-        AND checked_by <> $2`,
+        AND status IN ('pending', 'checked')`,
 		id, adminID)
 }
 
