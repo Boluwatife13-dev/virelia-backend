@@ -15,6 +15,10 @@ type Facility struct {
 	AdminFirstName   string    `json:"admin_first_name"`
 	AdminLastName    string    `json:"admin_last_name"`
 	AdminEmail       string    `json:"admin_email"`
+	FacilityCode     *string   `json:"facility_code"`
+	DirectorName     *string   `json:"director_name"`
+	DirectorPhone    *string   `json:"director_phone"`
+	TrackingCode     string    `json:"-"`
 	Status           string    `json:"status"`
 	RejectionReason  *string   `json:"rejection_reason"`
 	CheckedBy        *string   `json:"checked_by"`
@@ -34,6 +38,9 @@ type ApplyRequest struct {
 	AdminFirstName   string `json:"admin_first_name" binding:"required,max=100"`
 	AdminLastName    string `json:"admin_last_name" binding:"required,max=100"`
 	AdminEmail       string `json:"admin_email" binding:"required,email"`
+	FacilityCode     string `json:"facility_code" binding:"required,max=50"`
+	DirectorName     string `json:"director_name" binding:"required,max=200"`
+	DirectorPhone    string `json:"director_phone" binding:"required,e164"`
 }
 
 type CheckRequest struct {

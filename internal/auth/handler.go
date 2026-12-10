@@ -45,6 +45,14 @@ func Routes(
 		},
 	))
 
+	p.POST("/claim", on(201,
+		func(c ctx, req ClaimRequest) (any, error) {
+			err := s.Claim(c, req)
+
+			return msg("account created, check your email"), err
+		},
+	))
+
 	st := r.Group("/auth/staff")
 
 	st.POST("/login", on(200,
@@ -112,4 +120,12 @@ func Routes(
 
 		respond(c, 200, profile, err)
 	})
+
+	a.POST("/me/profile", requireLogin, on(200,
+		func(c ctx, req ProfileRequest) (any, error) {
+			id := c.GetString("user_id")
+
+			return s.UpdateProfile(c, id, req)
+		},
+	))
 }

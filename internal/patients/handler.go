@@ -10,6 +10,7 @@ var statusFor = map[error]int{
 	ErrExists:       409,
 	ErrBadBirthDate: 400,
 	ErrNoSearch:     400,
+	ErrNoClaim:      404,
 }
 
 func Routes(
@@ -51,5 +52,19 @@ func Routes(
 		data := gin.H{"patients": list}
 
 		httpx.Respond(c, 200, data, err, statusFor)
+	})
+
+	p.POST("/:id/claim-code", func(c *gin.Context) {
+		me := c.GetString("user_id")
+
+		code, err := s.ClaimCode(c, c.Param("id"), me)
+
+		data := gin.H{
+			"code":             code,
+			"expires_in_hours": claimHours,
+			"message":          "give this code to the patient",
+		}
+
+		httpx.Respond(c, 201, data, err, statusFor)
 	})
 }

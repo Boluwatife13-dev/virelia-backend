@@ -7,9 +7,13 @@ import (
 )
 
 var statusFor = map[error]int{
-	ErrBadExpiry:   400,
-	ErrNotPending:  404,
-	ErrNeedsSecond: 409,
+	ErrBadExpiry:     400,
+	ErrNotPending:    404,
+	ErrNeedsSecond:   409,
+	ErrNoApplication: 404,
+	ErrBadDocument:   400,
+	ErrClosed:        409,
+	ErrNoDocument:    404,
 }
 
 func Routes(
@@ -24,12 +28,26 @@ func Routes(
 			return
 		}
 
-		_, err := s.Apply(c, req)
+		f, err := s.Apply(c, req)
 
-		reply(c, 201, "application received", err)
+		code := ""
+		if f != nil {
+			code = f.TrackingCode
+		}
+
+		data := gin.H{
+			"message":       "application received",
+			"tracking_code": code,
+		}
+
+		httpx.Respond(c, 201, data, err, statusFor)
 	})
 
+	trackingRoutes(r, s)
+
 	p := r.Group("/platform/facilities", guards...)
+
+	documentRoutes(p, s)
 
 	p.GET("", func(c *gin.Context) {
 		list, err := s.List(c, c.Query("status"))

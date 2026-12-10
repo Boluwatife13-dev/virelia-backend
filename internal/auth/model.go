@@ -28,8 +28,8 @@ type Patient struct {
 	State          *string   `json:"state"`
 	Address        *string   `json:"address"`
 	NINHash        *string   `json:"-"`
-	EmergencyName  *string   `json:"-"`
-	EmergencyPhone *string   `json:"-"`
+	EmergencyName  *string   `json:"emergency_contact_name"`
+	EmergencyPhone *string   `json:"emergency_contact_phone"`
 }
 
 type OTP struct {

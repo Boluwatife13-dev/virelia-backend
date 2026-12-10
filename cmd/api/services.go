@@ -23,7 +23,6 @@ import (
 	"virelia/internal/transfers"
 )
 
-// services holds one of each module, ready to use.
 type services struct {
 	auth       *auth.Service
 	staff      *staff.Service
@@ -48,6 +47,12 @@ func buildServices(
 	mailer := notify.Brevo{
 		APIKey: cfg.BrevoAPIKey,
 		From:   cfg.EmailFrom,
+	}
+
+	sms := notify.Termii{
+		APIKey:   cfg.TermiiAPIKey,
+		SenderID: cfg.SMSSenderID,
+		BaseURL:  cfg.TermiiURL,
 	}
 
 	box, err := crypt.New(cfg.EncryptionKey)
@@ -85,8 +90,6 @@ func buildServices(
 		authService,
 	)
 
-	// The browser page's address must be listed,
-	// or the key login is refused.
 	origins := append(
 		cfg.FrontendURLs,
 		"http://localhost:"+cfg.Port,
@@ -104,6 +107,7 @@ func buildServices(
 
 	appointmentService := appointments.NewService(
 		appointments.NewRepository(db),
+		sms,
 	)
 
 	return services{

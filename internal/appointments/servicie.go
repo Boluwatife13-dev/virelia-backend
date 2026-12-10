@@ -14,12 +14,12 @@ var (
 
 type Service struct {
 	repo *Repository
+	sms  SMS
 }
 
-func NewService(repo *Repository) *Service {
-	return &Service{repo}
+func NewService(repo *Repository, sms SMS) *Service {
+	return &Service{repo, sms}
 }
-
 func parseDay(date string) (time.Time, error) {
 	if date == "" {
 		return time.Now().In(wat), nil

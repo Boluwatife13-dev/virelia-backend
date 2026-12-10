@@ -32,9 +32,16 @@ const insertFacility = `
 		phone,
 		admin_first_name,
 		admin_last_name,
-		admin_email
+		admin_email,
+		facility_code,
+		director_name,
+		director_phone,
+		tracking_code
 	)
-	VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+	VALUES (
+		$1, $2, $3, $4, $5, $6, $7, $8,
+		$9, $10, $11, $12, $13, $14, $15
+	)
 	RETURNING id, status, created_at`
 
 func (r *Repository) Create(
@@ -55,6 +62,10 @@ func (r *Repository) Create(
 		f.AdminFirstName,
 		f.AdminLastName,
 		f.AdminEmail,
+		f.FacilityCode,
+		f.DirectorName,
+		f.DirectorPhone,
+		f.TrackingCode,
 	)
 
 	return row.Scan(

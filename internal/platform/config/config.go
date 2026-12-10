@@ -17,6 +17,9 @@ type Config struct {
 	EmailFrom     string
 	EncryptionKey string
 	WebAuthnRPID  string
+	TermiiAPIKey  string
+	SMSSenderID   string
+	TermiiURL     string
 }
 
 func Load() Config {
@@ -30,6 +33,9 @@ func Load() Config {
 		EmailFrom:     os.Getenv("EMAIL_FROM"),
 		EncryptionKey: os.Getenv("ENCRYPTION_KEY"),
 		WebAuthnRPID:  getEnv("WEBAUTHN_RP_ID", "localhost"),
+		TermiiAPIKey:  os.Getenv("TERMII_API_KEY"),
+		SMSSenderID:   getEnv("SMS_SENDER_ID", "Virelia"),
+		TermiiURL:     getEnv("TERMII_BASE_URL", "https://v3.api.termii.com"),
 		FrontendURLs: strings.Split(
 			getEnv("FRONTEND_URLS", "http://localhost:3000"),
 			",",

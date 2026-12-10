@@ -81,12 +81,14 @@ func (r *Repository) FindPatient(
 	var p Patient
 
 	err := r.db.QueryRow(ctx, `
-		SELECT network_id, first_name, last_name,
-		       date_of_birth, sex, state, address
+				SELECT network_id, first_name, last_name,
+		       date_of_birth, sex, state, address,
+		       emergency_contact_name, emergency_contact_phone
 		FROM patients WHERE user_id = $1`, userID,
 	).Scan(
 		&p.NetworkID, &p.FirstName, &p.LastName,
 		&p.DateOfBirth, &p.Sex, &p.State, &p.Address,
+		&p.EmergencyName, &p.EmergencyPhone,
 	)
 
 	return &p, dbError(err)

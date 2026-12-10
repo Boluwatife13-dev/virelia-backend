@@ -30,16 +30,24 @@ func (s *Service) book(
 	}
 
 	for _, slot := range free {
-		if slot.StartsAt.Equal(req.StartsAt) {
-			return s.repo.insert(ctx, newAppointment{
-				PatientID:  patientID,
-				DoctorID:   req.DoctorID,
-				FacilityID: d.FacilityID,
-				Slot:       slot,
-				Reason:     strings.TrimSpace(req.Reason),
-				BookedBy:   bookedBy,
-			})
+		if !slot.StartsAt.Equal(req.StartsAt) {
+			continue
 		}
+
+		id, err := s.repo.insert(ctx, newAppointment{
+			PatientID:  patientID,
+			DoctorID:   req.DoctorID,
+			FacilityID: d.FacilityID,
+			Slot:       slot,
+			Reason:     strings.TrimSpace(req.Reason),
+			BookedBy:   bookedBy,
+		})
+
+		if err == nil {
+			go s.textBooking(id)
+		}
+
+		return id, err
 	}
 
 	return "", ErrBadTime

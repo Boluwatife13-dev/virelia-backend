@@ -17,7 +17,11 @@ var statusFor = map[error]int{
 	ErrNotVerified:   http.StatusForbidden,
 	ErrInactive:      http.StatusForbidden,
 	ErrUseKey:        http.StatusForbidden,
+	ErrBadClaim:      http.StatusBadRequest,
+	ErrTooYoung:      http.StatusForbidden,
+	ErrNotPatient:    http.StatusForbidden,
 }
+
 
 func on[T any](
 	status int,

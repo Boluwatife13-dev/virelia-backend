@@ -14,6 +14,7 @@ var (
 
 type IDs interface {
 	HashNIN(nin string) string
+	HashCode(code string) string
 	NewNetworkID() string
 }
 
