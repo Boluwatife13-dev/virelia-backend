@@ -17,6 +17,7 @@ import (
 	"virelia/internal/patients"
 	"virelia/internal/platform/config"
 	"virelia/internal/platform/crypt"
+	"virelia/internal/prescriptions"
 	"virelia/internal/records"
 	"virelia/internal/referrals"
 	"virelia/internal/staff"
@@ -37,8 +38,11 @@ type services struct {
 	records      *records.Service
 	transfers    *transfers.Service
 	referrals    *referrals.Service
-	files        *files.Service
+		files        *files.Service
+
+	prescriptions *prescriptions.Service
 }
+
 
 func buildServices(
 	db *pgxpool.Pool,
@@ -138,8 +142,10 @@ func buildServices(
 			appointmentService,
 		),
 
-		files: files.NewService(
+				files: files.NewService(
 			files.NewRepository(db),
 		),
+
+		prescriptions: prescriptions.NewService(db),
 	}
-}
+	}

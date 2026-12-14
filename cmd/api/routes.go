@@ -18,6 +18,7 @@ import (
 	"virelia/internal/platform/config"
 	mw "virelia/internal/platform/middleware"
 	"virelia/internal/records"
+	"virelia/internal/prescriptions"
 	"virelia/internal/referrals"
 	"virelia/internal/staff"
 	"virelia/internal/transfers"
@@ -84,6 +85,9 @@ func setupRoutes(
 	audit.PatientRoutes(api, s.audit, login, patient)
 	audit.HospitalRoutes(api, s.audit, login, hospitalAdmin)
 	audit.PlatformRoutes(api, s.audit, login, platformAdmin)
+		prescriptions.DoctorRoutes(api, s.prescriptions, s.audit, login, doctor)
+	prescriptions.DeskRoutes(api, s.prescriptions, login, frontDesk)
+	prescriptions.PatientRoutes(api, s.prescriptions, login, patient)
 
 	router.GET("/key-test", func(c *gin.Context) {
 		c.Data(200, "text/html; charset=utf-8", web.KeyTest)

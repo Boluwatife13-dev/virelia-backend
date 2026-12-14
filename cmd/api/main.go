@@ -11,6 +11,7 @@ import (
 	"virelia/internal/platform/database"
 	"virelia/internal/platform/jobs"
 	mw "virelia/internal/platform/middleware"
+	"virelia/internal/prescriptions"
 )
 
 func main() {
@@ -28,7 +29,14 @@ func main() {
 		APIKey: cfg.BrevoAPIKey,
 		From:   cfg.EmailFrom,
 	}
+	sms := notify.Termii{
+		APIKey:   cfg.TermiiAPIKey,
+		SenderID: cfg.SMSSenderID,
+		BaseURL:  cfg.TermiiURL,
+	}
+
 	go jobs.Start(context.Background(), db, mailer)
+	go prescriptions.StartReminders(context.Background(), db, sms)
 
 	router := gin.Default()
 
