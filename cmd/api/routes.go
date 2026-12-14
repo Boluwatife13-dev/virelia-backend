@@ -9,6 +9,7 @@ import (
     "virelia/internal/appointments"
     "virelia/internal/audit"
     "virelia/internal/auth"
+    "virelia/internal/care"
     "virelia/internal/directory"
     "virelia/internal/facilities"
     "virelia/internal/files"
@@ -95,6 +96,10 @@ func setupRoutes(
     labs.DoctorRoutes(api, s.labs, s.audit, login, doctor)
     labs.DeskRoutes(api, s.labs, login, frontDesk)
     labs.PatientRoutes(api, s.labs, login, patient)
+
+    care.DoctorRoutes(api, s.care, s.audit, login, doctor)
+    care.PatientRoutes(api, s.care, login, patient)
+    care.HospitalRoutes(api, s.care, login, hospitalAdmin)
 
     router.GET("/key-test", func(c *gin.Context) {
         c.Data(200, "text/html; charset=utf-8", web.KeyTest)
