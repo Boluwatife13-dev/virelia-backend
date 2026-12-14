@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS doctor_time_off;

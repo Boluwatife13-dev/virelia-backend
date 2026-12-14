@@ -1,53 +1,76 @@
 package appointments
 
 import (
-	"context"
-	"time"
+    "context"
+    "time"
 )
 
 func (r *Repository) freeSlots(
-	ctx context.Context,
-	doctorID string,
-	day time.Time,
-	length time.Duration,
+    ctx context.Context,
+    doctorID string,
+    day time.Time,
+    length time.Duration,
 ) ([]Slot, error) {
-	y, m, d := day.Date()
-	midnight := time.Date(y, m, d, 0, 0, 0, 0, wat)
+    y, m, d := day.Date()
+    midnight := time.Date(y, m, d, 0, 0, 0, 0, wat)
 
-	blocks, err := r.hours(ctx, doctorID, int(midnight.Weekday()))
-	if err != nil {
-		return nil, err
-	}
+    off, err := r.onLeave(ctx, doctorID, midnight)
+    if err != nil || off {
+        return []Slot{}, err
+    }
 
-	taken, err := r.busy(ctx, doctorID, midnight, midnight.AddDate(0, 0, 1))
-	if err != nil {
-		return nil, err
-	}
+    blocks, err := r.hours(ctx, doctorID, int(midnight.Weekday()))
+    if err != nil {
+        return nil, err
+    }
 
-	free := []Slot{}
+    taken, err := r.busy(ctx, doctorID, midnight, midnight.AddDate(0, 0, 1))
+    if err != nil {
+        return nil, err
+    }
 
-	for _, b := range blocks {
-		start := midnight.Add(time.Duration(b.Starts) * time.Second)
-		end := midnight.Add(time.Duration(b.Ends) * time.Second)
+    free := []Slot{}
 
-		for t := start; !t.Add(length).After(end); t = t.Add(length) {
-			s := Slot{t, t.Add(length)}
+    for _, b := range blocks {
+        start := midnight.Add(time.Duration(b.Starts) * time.Second)
+        end := midnight.Add(time.Duration(b.Ends) * time.Second)
 
-			if t.After(time.Now()) && !clashes(s, taken) {
-				free = append(free, s)
-			}
-		}
-	}
+        for t := start; !t.Add(length).After(end); t = t.Add(length) {
+            s := Slot{t, t.Add(length)}
 
-	return free, nil
+            if t.After(time.Now()) && !clashes(s, taken) {
+                free = append(free, s)
+            }
+        }
+    }
+
+    return free, nil
+}
+
+func (r *Repository) onLeave(
+    ctx context.Context,
+    doctorID string,
+    day time.Time,
+) (bool, error) {
+    var off bool
+
+    err := r.db.QueryRow(ctx, `
+        SELECT EXISTS (
+          SELECT 1 FROM doctor_time_off
+          WHERE doctor_id = $1
+          AND $2::date BETWEEN starts_on AND ends_on
+        )`, doctorID, day.Format(time.DateOnly),
+    ).Scan(&off)
+
+    return off, err
 }
 
 func clashes(s Slot, taken []Slot) bool {
-	for _, b := range taken {
-		if s.StartsAt.Before(b.EndsAt) && b.StartsAt.Before(s.EndsAt) {
-			return true
-		}
-	}
+    for _, b := range taken {
+        if s.StartsAt.Before(b.EndsAt) && b.StartsAt.Before(s.EndsAt) {
+            return true
+        }
+    }
 
-	return false
+    return false
 }

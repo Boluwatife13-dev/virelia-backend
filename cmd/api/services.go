@@ -16,6 +16,7 @@ import (
     "virelia/internal/guardians"
     "virelia/internal/keys"
     "virelia/internal/labs"
+    "virelia/internal/manage"
     "virelia/internal/notify"
     "virelia/internal/patients"
     "virelia/internal/platform/config"
@@ -47,6 +48,7 @@ type services struct {
     labs          *labs.Service
     care          *care.Service
     consult       *consult.Service
+    manage        *manage.Service
 }
 
 func buildServices(
@@ -155,5 +157,6 @@ func buildServices(
         labs:          labs.NewService(db, sms),
         care:          care.NewService(db),
         consult:       consult.NewService(db, sms),
+        manage:        manage.NewService(db),
     }
 }
