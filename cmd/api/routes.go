@@ -1,107 +1,114 @@
 package main
 
 import (
-	"time"
+    "time"
 
-	"github.com/gin-gonic/gin"
-	"github.com/jackc/pgx/v5/pgxpool"
+    "github.com/gin-gonic/gin"
+    "github.com/jackc/pgx/v5/pgxpool"
 
-	"virelia/internal/appointments"
-	"virelia/internal/audit"
-	"virelia/internal/auth"
-	"virelia/internal/directory"
-	"virelia/internal/facilities"
-	"virelia/internal/files"
-	"virelia/internal/guardians"
-	"virelia/internal/keys"
-	"virelia/internal/patients"
-	"virelia/internal/platform/config"
-	mw "virelia/internal/platform/middleware"
-	"virelia/internal/records"
-	"virelia/internal/prescriptions"
-	"virelia/internal/referrals"
-	"virelia/internal/staff"
-	"virelia/internal/transfers"
-	"virelia/web"
+    "virelia/internal/appointments"
+    "virelia/internal/audit"
+    "virelia/internal/auth"
+    "virelia/internal/directory"
+    "virelia/internal/facilities"
+    "virelia/internal/files"
+    "virelia/internal/guardians"
+    "virelia/internal/keys"
+    "virelia/internal/labs"
+    "virelia/internal/patients"
+    "virelia/internal/platform/config"
+    mw "virelia/internal/platform/middleware"
+    "virelia/internal/prescriptions"
+    "virelia/internal/records"
+    "virelia/internal/referrals"
+    "virelia/internal/staff"
+    "virelia/internal/transfers"
+    "virelia/web"
 )
 
 func setupRoutes(
-	router *gin.Engine,
-	db *pgxpool.Pool,
-	cfg config.Config,
+    router *gin.Engine,
+    db *pgxpool.Pool,
+    cfg config.Config,
 ) {
-	s := buildServices(db, cfg)
+    s := buildServices(db, cfg)
 
-	router.GET("/health", health(db))
-		router.NoRoute(func(c *gin.Context) {
-		c.JSON(404, gin.H{"error": "not found"})
-	})
+    router.GET("/health", health(db))
 
-	api := router.Group("/api/v1")
+    router.NoRoute(func(c *gin.Context) {
+        c.JSON(404, gin.H{"error": "not found"})
+    })
 
-	api.Use(mw.RateLimit(60, time.Minute))
+    api := router.Group("/api/v1")
 
-	api.Use(audit.Middleware(s.audit))
+    api.Use(mw.RateLimit(60, time.Minute))
 
-	login := mw.RequireLogin(cfg.JWTSecret)
+    api.Use(audit.Middleware(s.audit))
 
-	hospitalAdmin := mw.RequireRole(auth.RoleHospitalAdmin)
-	platformAdmin := mw.RequireRole(auth.RolePlatformAdmin)
-	frontDesk := mw.RequireRole(auth.RoleFrontDesk)
-	patient := mw.RequireRole(auth.RolePatient)
-	doctor := mw.RequireRole(auth.RoleDoctor)
+    login := mw.RequireLogin(cfg.JWTSecret)
 
-	auth.Routes(api, s.auth, login)
+    hospitalAdmin := mw.RequireRole(auth.RoleHospitalAdmin)
+    platformAdmin := mw.RequireRole(auth.RolePlatformAdmin)
+    frontDesk := mw.RequireRole(auth.RoleFrontDesk)
+    patient := mw.RequireRole(auth.RolePatient)
+    doctor := mw.RequireRole(auth.RoleDoctor)
 
-	guardians.PatientRoutes(api, s.guardians, login, patient)
+    auth.Routes(api, s.auth, login)
 
-	staff.Routes(api, s.staff, login, hospitalAdmin)
+    guardians.PatientRoutes(api, s.guardians, login, patient)
 
-	patients.Routes(api, s.patients, login, frontDesk)
-	guardians.Routes(api, s.guardians, login, frontDesk)
+    staff.Routes(api, s.staff, login, hospitalAdmin)
 
-	facilities.Routes(api, s.facilities, login, platformAdmin)
-	facilities.PublicRoutes(api, s.facilities)
-	staff.PlatformRoutes(api, s.staff, login, platformAdmin)
+    patients.Routes(api, s.patients, login, frontDesk)
+    guardians.Routes(api, s.guardians, login, frontDesk)
 
-	keys.Routes(api, s.keys, login, platformAdmin)
+    facilities.Routes(api, s.facilities, login, platformAdmin)
+    facilities.PublicRoutes(api, s.facilities)
+    staff.PlatformRoutes(api, s.staff, login, platformAdmin)
 
-	directory.Routes(api, s.directory, login, doctor)
+    keys.Routes(api, s.keys, login, platformAdmin)
 
-	appointments.PublicRoutes(api, s.appointments)
-	appointments.PatientRoutes(api, s.appointments, s.transfers, login, patient)
-	appointments.DeskRoutes(api, s.appointments, login, frontDesk)
-	appointments.DoctorRoutes(api, s.appointments, login, doctor)
-	records.PatientRoutes(api, s.records, login, patient)
-	records.DoctorRoutes(api, s.records, s.audit, login, doctor)
-		records.AdminRoutes(api, s.records, login, hospitalAdmin)
-	transfers.PatientRoutes(api, s.transfers, login, patient)
-	transfers.AdminRoutes(api, s.transfers, login, hospitalAdmin)
-	transfers.ConsentRoutes(api, s.transfers, login, patient, frontDesk, hospitalAdmin)
-	referrals.Routes(api, s.referrals, login, patient, doctor, frontDesk, hospitalAdmin)
-	files.PatientRoutes(api, s.files, login, patient)
-	files.DoctorRoutes(api, s.files, s.audit, login, doctor)
-		files.HospitalRoutes(api, s.files, login, hospitalAdmin)
-	audit.PatientRoutes(api, s.audit, login, patient)
-	audit.HospitalRoutes(api, s.audit, login, hospitalAdmin)
-	audit.PlatformRoutes(api, s.audit, login, platformAdmin)
-		prescriptions.DoctorRoutes(api, s.prescriptions, s.audit, login, doctor)
-	prescriptions.DeskRoutes(api, s.prescriptions, login, frontDesk)
-	prescriptions.PatientRoutes(api, s.prescriptions, login, patient)
+    directory.Routes(api, s.directory, login, doctor)
 
-	router.GET("/key-test", func(c *gin.Context) {
-		c.Data(200, "text/html; charset=utf-8", web.KeyTest)
-	})
+    appointments.PublicRoutes(api, s.appointments)
+    appointments.PatientRoutes(api, s.appointments, s.transfers, login, patient)
+    appointments.DeskRoutes(api, s.appointments, login, frontDesk)
+    appointments.DoctorRoutes(api, s.appointments, login, doctor)
+    records.PatientRoutes(api, s.records, login, patient)
+    records.DoctorRoutes(api, s.records, s.audit, login, doctor)
+    records.AdminRoutes(api, s.records, login, hospitalAdmin)
+    transfers.PatientRoutes(api, s.transfers, login, patient)
+    transfers.AdminRoutes(api, s.transfers, login, hospitalAdmin)
+    transfers.ConsentRoutes(api, s.transfers, login, patient, frontDesk, hospitalAdmin)
+    referrals.Routes(api, s.referrals, login, patient, doctor, frontDesk, hospitalAdmin)
+    files.PatientRoutes(api, s.files, login, patient)
+    files.DoctorRoutes(api, s.files, s.audit, login, doctor)
+    files.HospitalRoutes(api, s.files, login, hospitalAdmin)
+    audit.PatientRoutes(api, s.audit, login, patient)
+    audit.HospitalRoutes(api, s.audit, login, hospitalAdmin)
+    audit.PlatformRoutes(api, s.audit, login, platformAdmin)
+
+    prescriptions.DoctorRoutes(api, s.prescriptions, s.audit, login, doctor)
+    prescriptions.DeskRoutes(api, s.prescriptions, login, frontDesk)
+    prescriptions.PatientRoutes(api, s.prescriptions, login, patient)
+
+    labs.DoctorRoutes(api, s.labs, s.audit, login, doctor)
+    labs.DeskRoutes(api, s.labs, login, frontDesk)
+    labs.PatientRoutes(api, s.labs, login, patient)
+
+    router.GET("/key-test", func(c *gin.Context) {
+        c.Data(200, "text/html; charset=utf-8", web.KeyTest)
+    })
 }
 
 func health(db *pgxpool.Pool) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		status := "ok"
+    return func(c *gin.Context) {
+        status := "ok"
 
-		if db.Ping(c) != nil {
-			status = "down"
-		}
+        if db.Ping(c) != nil {
+            status = "down"
+        }
 
-		c.JSON(200, gin.H{"app": "Virelia", "database": status})
-	}
+        c.JSON(200, gin.H{"app": "Virelia", "database": status})
+    }
 }
