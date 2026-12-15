@@ -1,4 +1,7 @@
-const API = "http://localhost:8081/api/v1";
+const API = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? "http://localhost:8081/api/v1"
+  : "https://virelia-backend-4cn7.onrender.com/api/v1";
+
 function saveTokens(data) {
   sessionStorage.setItem("access", data.access_token);
   localStorage.setItem("refresh", data.refresh_token);
@@ -23,9 +26,9 @@ async function send(path, options = {}) {
   if (options.auth && accessToken()) {
     headers.Authorization = "Bearer " + accessToken();
   }
- 
-    Object.assign(headers, options.headers || {});
-    
+
+  Object.assign(headers, options.headers || {});
+
   const res = await fetch(API + path, {
     method: options.method || "GET",
     headers: headers,
