@@ -39,12 +39,7 @@ handleSubmit(codeForm, async (v) => {
   location.href = "dashboard.html";
 });
 
-
 async function useSecurityKey(hasKey) {
-  if (location.hostname !== "localhost") {
-    throw new Error("Security keys need http://localhost:5500. Open the page there.");
-  }
-
   showMessage("Touch your security key or use Windows Hello...", "success");
 
   const tokens = hasKey
