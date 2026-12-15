@@ -25,6 +25,7 @@ import (
 	"virelia/internal/records"
 	"virelia/internal/referrals"
 	"virelia/internal/staff"
+	"virelia/internal/support"
 	"virelia/internal/transfers"
 	"virelia/web"
 
@@ -116,6 +117,8 @@ func setupRoutes(
 		Desk:     frontDesk,
 		Patient:  patient,
 	})
+
+	support.Routes(api, s.support, login, platformAdmin)
 
 	router.GET("/key-test", func(c *gin.Context) {
 		c.Data(200, "text/html; charset=utf-8", web.KeyTest)

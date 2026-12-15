@@ -309,3 +309,5 @@ func fieldMessage(f validator.FieldError) string {
 
 	return name + " is not valid"
 }
+
+var ErrSearchTooShort = newError(400, "type at least 3 characters to search")

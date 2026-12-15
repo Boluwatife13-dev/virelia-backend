@@ -25,6 +25,7 @@ import (
 	"virelia/internal/records"
 	"virelia/internal/referrals"
 	"virelia/internal/staff"
+	"virelia/internal/support"
 	"virelia/internal/transfers"
 )
 
@@ -49,6 +50,7 @@ type services struct {
 	care          *care.Service
 	consult       *consult.Service
 	manage        *manage.Service
+	support       *support.Service
 }
 
 func buildServices(
@@ -158,5 +160,6 @@ func buildServices(
 		care:          care.NewService(db),
 		consult:       consult.NewService(db, sms),
 		manage:        manage.NewService(db),
+		support:       support.NewService(db),
 	}
 }
