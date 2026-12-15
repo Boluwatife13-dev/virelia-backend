@@ -5,6 +5,8 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 const (
@@ -67,7 +69,7 @@ func (r *Repository) patientRole(
 	}
 
 	if !exists {
-		return nil, ErrNotFound
+		return nil, httpx.ErrAccountNotFound
 	}
 
 	return &Role{Name: RolePatient}, nil

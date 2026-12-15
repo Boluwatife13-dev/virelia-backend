@@ -7,9 +7,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-)
 
-var ErrExists = errors.New("a patient with this NIN already exists")
+	"virelia/internal/platform/httpx"
+)
 
 type Repository struct {
 	db *pgxpool.Pool
@@ -89,7 +89,7 @@ func (r *Repository) Create(
 	var pgErr *pgconn.PgError
 
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return ErrExists
+		return httpx.ErrPatientExists
 	}
 
 	return err

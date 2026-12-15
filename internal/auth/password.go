@@ -2,12 +2,11 @@ package auth
 
 import (
 	"context"
-	"errors"
 
 	"golang.org/x/crypto/bcrypt"
-)
 
-var ErrWrongPassword = errors.New("current password is incorrect")
+	"virelia/internal/platform/httpx"
+)
 
 func (s *Service) ForgotPassword(ctx context.Context, email string) error {
 	user, err := s.repo.FindUser(ctx, "email", normalize(email))
@@ -21,7 +20,7 @@ func (s *Service) ForgotPassword(ctx context.Context, email string) error {
 func (s *Service) ResetPassword(ctx context.Context, req ResetRequest) error {
 	user, err := s.repo.FindUser(ctx, "email", normalize(req.Email))
 	if err != nil {
-		return ErrInvalidCode
+		return httpx.ErrInvalidCode
 	}
 
 	hash := hashCode(req.Code, s.secret)
@@ -43,7 +42,7 @@ func (s *Service) ChangePassword(
 	}
 
 	if !passwordMatches(user, req.Current) {
-		return ErrWrongPassword
+		return httpx.ErrWrongPassword
 	}
 
 	return s.setPassword(ctx, userID, req.Password)

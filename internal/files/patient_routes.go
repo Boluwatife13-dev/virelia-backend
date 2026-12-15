@@ -23,13 +23,13 @@ func PatientRoutes(
 		id, err := s.UploadMine(c, c.GetString("user_id"), u)
 
 		data := gin.H{"message": "file uploaded", "id": id}
-		httpx.Respond(c, 201, data, err, statusFor)
+		httpx.Respond(c, 201, data, err, nil)
 	})
 
 	m.GET("", func(c *gin.Context) {
 		list, err := s.Mine(c, c.GetString("user_id"))
 
-		httpx.Respond(c, 200, gin.H{"files": list}, err, statusFor)
+		httpx.Respond(c, 200, gin.H{"files": list}, err, nil)
 	})
 
 	m.GET("/:id", func(c *gin.Context) {
@@ -37,7 +37,7 @@ func PatientRoutes(
 
 		file, err := s.DownloadMine(c, me, c.Param("id"))
 		if err != nil {
-			httpx.Respond(c, 200, nil, err, statusFor)
+			httpx.Respond(c, 200, nil, err, nil)
 			return
 		}
 
@@ -50,15 +50,10 @@ func PatientRoutes(
 		err := s.DeleteMine(c, me, c.Param("id"))
 
 		data := gin.H{"message": "file removed"}
-		httpx.Respond(c, 200, data, err, statusFor)
+		httpx.Respond(c, 200, data, err, nil)
 	})
 }
 
 func badUpload(c *gin.Context, err error) {
-	code, ok := statusFor[err]
-	if !ok {
-		code = 400
-	}
-
-	c.JSON(code, gin.H{"error": err.Error()})
+	httpx.FailOr(c, err, httpx.ErrFileForm)
 }

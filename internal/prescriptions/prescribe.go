@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 func longest(items []Item) int {
@@ -37,7 +39,7 @@ func (s *Service) Prescribe(
 	matches := clashes(list, req.Items)
 
 	if len(matches) > 0 && override == "" {
-		return "", &AllergyError{Matches: matches}
+		return "", &httpx.AllergyError{Matches: matches}
 	}
 
 	endsOn := time.Now().AddDate(0, 0, longest(req.Items))

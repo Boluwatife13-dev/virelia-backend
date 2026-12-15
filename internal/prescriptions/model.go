@@ -1,27 +1,8 @@
 package prescriptions
 
 import (
-	"errors"
-	"strings"
 	"time"
 )
-
-var (
-	ErrNoPatient   = errors.New("patient not found")
-	ErrNotTreating = errors.New("you are not treating this patient")
-	ErrNotFound    = errors.New("prescription not found or not active")
-	ErrDuplicate   = errors.New("this allergy is already recorded")
-)
-
-type AllergyError struct {
-	Matches []string
-}
-
-func (e *AllergyError) Error() string {
-	return "patient is allergic to " +
-		strings.Join(e.Matches, ", ") +
-		". Add allergy_override with a reason to continue"
-}
 
 type Doctor struct {
 	ID         string

@@ -6,6 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"virelia/internal/platform/httpx"
 )
 
 func saveData(
@@ -35,7 +37,7 @@ func loadData(
 	).Scan(&data)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, ErrNotFound
+		return nil, httpx.ErrFileNotFound
 	}
 
 	return data, err

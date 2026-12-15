@@ -2,14 +2,9 @@ package appointments
 
 import (
 	"context"
-	"errors"
 	"time"
-)
 
-var (
-	ErrBadDate       = errors.New("date must look like 2026-12-01")
-	ErrBadTime       = errors.New("pick one of the doctor's free times")
-	ErrOtherHospital = errors.New("this doctor works at another hospital")
+	"virelia/internal/platform/httpx"
 )
 
 type Service struct {
@@ -27,7 +22,7 @@ func parseDay(date string) (time.Time, error) {
 
 	day, err := time.ParseInLocation("2006-01-02", date, wat)
 	if err != nil {
-		return day, ErrBadDate
+		return day, httpx.ErrBadDay
 	}
 
 	return day, nil

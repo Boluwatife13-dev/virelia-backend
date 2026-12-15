@@ -5,6 +5,8 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 const markSent = `
@@ -53,7 +55,7 @@ func (s *Service) Send(
 		err := tx.QueryRow(ctx, markSent, id, facilityID, adminID).
 			Scan(&patient, &appointment)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrNotFound
+			return httpx.ErrTransferNotFound
 		}
 		if err != nil {
 			return err
@@ -87,7 +89,7 @@ func (s *Service) Decline(
 		id, facilityID, adminID, reason,
 	)
 	if err == nil && tag.RowsAffected() == 0 {
-		return ErrNotFound
+		return httpx.ErrTransferNotFound
 	}
 
 	return err

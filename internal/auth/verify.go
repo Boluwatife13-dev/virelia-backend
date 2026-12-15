@@ -3,12 +3,14 @@ package auth
 import (
 	"context"
 	"fmt"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (s *Service) VerifyEmail(ctx context.Context, req VerifyRequest) error {
 	user, err := s.repo.FindUser(ctx, "email", normalize(req.Email))
 	if err != nil {
-		return ErrInvalidCode
+		return httpx.ErrInvalidCode
 	}
 
 	hash := hashCode(req.Code, s.secret)

@@ -1,61 +1,63 @@
 package consult
 
 import (
-    "context"
-    "strings"
+	"context"
+	"strings"
 
-    "github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (s *Service) Send(
-    ctx context.Context,
-    appointmentID, userID string,
-    req MessageRequest,
+	ctx context.Context,
+	appointmentID, userID string,
+	req MessageRequest,
 ) (string, error) {
-    v, err := s.visit(ctx, appointmentID, userID)
-    if err != nil {
-        return "", err
-    }
+	v, err := s.visit(ctx, appointmentID, userID)
+	if err != nil {
+		return "", err
+	}
 
-    if !open(v) {
-        return "", ErrClosed
-    }
+	if !open(v) {
+		return "", httpx.ErrConsultClosed
+	}
 
-    var id string
+	var id string
 
-    err = s.db.QueryRow(ctx, `
+	err = s.db.QueryRow(ctx, `
         INSERT INTO consult_messages (
           appointment_id, sender_id, body
         )
         VALUES ($1::uuid, $2, $3)
         RETURNING id`,
-        appointmentID, userID, strings.TrimSpace(req.Body),
-    ).Scan(&id)
+		appointmentID, userID, strings.TrimSpace(req.Body),
+	).Scan(&id)
 
-    return id, err
+	return id, err
 }
 
 func (s *Service) Thread(
-    ctx context.Context,
-    appointmentID, userID, after string,
+	ctx context.Context,
+	appointmentID, userID, after string,
 ) ([]Message, error) {
-    _, err := s.visit(ctx, appointmentID, userID)
-    if err != nil {
-        return nil, err
-    }
+	_, err := s.visit(ctx, appointmentID, userID)
+	if err != nil {
+		return nil, err
+	}
 
-    _, err = s.db.Exec(ctx, `
+	_, err = s.db.Exec(ctx, `
         UPDATE consult_messages
         SET read_at = now()
         WHERE appointment_id::text = $1
         AND sender_id <> $2
         AND read_at IS NULL`,
-        appointmentID, userID)
-    if err != nil {
-        return nil, err
-    }
+		appointmentID, userID)
+	if err != nil {
+		return nil, err
+	}
 
-    rows, _ := s.db.Query(ctx, `
+	rows, _ := s.db.Query(ctx, `
         SELECT m.id,
                CASE WHEN m.sender_id = a.doctor_id
                     THEN 'doctor' ELSE 'patient' END,
@@ -68,18 +70,18 @@ func (s *Service) Thread(
         )
         ORDER BY m.created_at
         LIMIT 200`,
-        appointmentID, after)
+		appointmentID, after)
 
-    return pgx.CollectRows(rows, pgx.RowToStructByPos[Message])
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[Message])
 }
 
 func (s *Service) Unread(
-    ctx context.Context,
-    userID string,
+	ctx context.Context,
+	userID string,
 ) (int64, error) {
-    var n int64
+	var n int64
 
-    err := s.db.QueryRow(ctx, `
+	err := s.db.QueryRow(ctx, `
         SELECT COUNT(*)
         FROM consult_messages m
         JOIN appointments a ON a.id = m.appointment_id
@@ -87,8 +89,8 @@ func (s *Service) Unread(
         WHERE m.read_at IS NULL
         AND m.sender_id <> $1
         AND (a.doctor_id = $1 OR p.user_id = $1)`,
-        userID,
-    ).Scan(&n)
+		userID,
+	).Scan(&n)
 
-    return n, err
+	return n, err
 }

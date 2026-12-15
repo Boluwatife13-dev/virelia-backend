@@ -5,6 +5,8 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 const resetTOTP = `
@@ -36,7 +38,7 @@ func (r *Repository) ResetTOTP(
 	).Scan(&email)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrNotFound
+		return "", httpx.ErrStaffNotFound
 	}
 
 	return email, err
@@ -49,7 +51,7 @@ func (s *Service) Reset2FA(
 	actorID string,
 ) error {
 	if userID == actorID {
-		return ErrSelf
+		return httpx.ErrSelf
 	}
 
 	email, err := s.repo.ResetTOTP(ctx, userID, facilityID)

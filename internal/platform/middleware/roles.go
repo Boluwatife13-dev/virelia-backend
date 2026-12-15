@@ -4,12 +4,14 @@ import (
 	"slices"
 
 	"github.com/gin-gonic/gin"
+
+	"virelia/internal/platform/httpx"
 )
 
 func RequireRole(roles ...string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if !slices.Contains(roles, c.GetString("role")) {
-			stop(c, 403, "you do not have access to this")
+			httpx.Fail(c, httpx.ErrForbidden, nil)
 			return
 		}
 

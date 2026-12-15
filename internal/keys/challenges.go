@@ -6,9 +6,9 @@ import (
 
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/jackc/pgx/v5"
-)
 
-var ErrExpired = errors.New("this request expired, please start again")
+	"virelia/internal/platform/httpx"
+)
 
 // SaveChallenge keeps the challenge for 5 minutes,
 // replacing any older one for the same purpose.
@@ -49,7 +49,7 @@ func (r *Repository) TakeChallenge(
 	).Scan(&data)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return data, ErrExpired
+		return data, httpx.ErrKeyExpired
 	}
 
 	return data, err

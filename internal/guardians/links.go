@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 const linkColumns = `
@@ -54,7 +56,7 @@ func (r *Repository) update(
 	tag, err := r.db.Exec(ctx, query, args...)
 
 	if err == nil && tag.RowsAffected() == 0 {
-		return ErrNotFound
+		return httpx.ErrGuardianLinkNotFound
 	}
 
 	return err

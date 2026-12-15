@@ -7,16 +7,9 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
-)
 
-var statusFor = map[error]int{
-	ErrNoPatient:  404,
-	ErrNotFound:   404,
-	ErrNotAllowed: 403,
-	ErrBadType:    415,
-	ErrTooBig:     413,
-	ErrEmpty:      400,
-}
+	"virelia/internal/platform/httpx"
+)
 
 var docTypes = map[string]bool{
 	"lab_result":   true,
@@ -25,10 +18,6 @@ var docTypes = map[string]bool{
 	"prescription": true,
 	"other":        true,
 }
-
-var errForm = errors.New(
-	"send a file, a title and a doc_type",
-)
 
 func readUpload(c *gin.Context) (Upload, error) {
 
@@ -42,20 +31,20 @@ func readUpload(c *gin.Context) (Upload, error) {
 	}
 
 	if u.Title == "" || len(u.Title) > 200 || !docTypes[u.DocType] {
-		return u, errForm
+		return u, httpx.ErrFileForm
 	}
 
 	header, err := c.FormFile("file")
 	if errors.Is(err, http.ErrMissingFile) {
-		return u, errForm
+		return u, httpx.ErrFileForm
 	}
 	if err != nil {
-		return u, ErrTooBig
+		return u, httpx.ErrFileTooBig
 	}
 
 	f, err := header.Open()
 	if err != nil {
-		return u, errForm
+		return u, httpx.ErrFileForm
 	}
 	defer f.Close()
 

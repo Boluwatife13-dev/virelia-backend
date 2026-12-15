@@ -6,13 +6,6 @@ import (
 	"virelia/internal/platform/httpx"
 )
 
-var statusFor = map[error]int{
-	ErrBadInvite: 400,
-	ErrExists:    409,
-	ErrNotFound:  404,
-	ErrSelf:      400,
-}
-
 func Routes(r *gin.RouterGroup, s *Service, guards ...gin.HandlerFunc) {
 	r.POST("/staff/invites/accept", func(c *gin.Context) {
 		var req AcceptRequest
@@ -40,7 +33,7 @@ func Routes(r *gin.RouterGroup, s *Service, guards ...gin.HandlerFunc) {
 	a.GET("", func(c *gin.Context) {
 		staff, err := s.List(c, c.GetString("facility_id"))
 
-		httpx.Respond(c, 200, gin.H{"staff": staff}, err, statusFor)
+		httpx.Respond(c, 200, gin.H{"staff": staff}, err, nil)
 	})
 
 	a.POST("/:userID/remove", func(c *gin.Context) {
@@ -79,5 +72,5 @@ func PlatformRoutes(
 }
 
 func reply(c *gin.Context, status int, msg string, err error) {
-	httpx.Respond(c, status, gin.H{"message": msg}, err, statusFor)
+	httpx.Respond(c, status, gin.H{"message": msg}, err, nil)
 }

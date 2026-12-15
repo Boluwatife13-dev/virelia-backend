@@ -2,17 +2,16 @@ package auth
 
 import (
 	"context"
-	"errors"
-)
+	"log"
 
-var ErrUseKey = errors.New("platform admins must log in with their security key")
+	"virelia/internal/platform/httpx"
+)
 
 type TwoFactorRequest struct {
 	ChallengeToken string `json:"challenge_token" binding:"required"`
 	Code           string `json:"code" binding:"required,len=6,numeric"`
 }
 
-// VerifyTwoFactor is step 2: the 6-digit app code.
 func (s *Service) VerifyTwoFactor(
 	ctx context.Context,
 	req TwoFactorRequest,
@@ -25,20 +24,25 @@ func (s *Service) VerifyTwoFactor(
 		s.secret,
 	)
 	if err != nil {
+		log.Printf("2fa: challenge token expired or invalid")
 		return nil, err
 	}
 
-	// Platform admins must use a security key.
 	if claims.Role == RolePlatformAdmin {
-		return nil, ErrUseKey
+		return nil, httpx.ErrUseKey
 	}
 
 	secret, err := s.totpSecret(ctx, claims)
-	if err != nil || !checkTOTP(secret, req.Code) {
-		return nil, ErrInvalidCode
+	if err != nil {
+		return nil, httpx.ErrInvalidCode
 	}
 
-	// First login: save the new secret, encrypted.
+	if !checkTOTP(secret, req.Code) {
+		log.Printf("2fa %s: code did not match (setup=%t)",
+			claims.Subject, claims.TOTPSetup != "")
+		return nil, httpx.ErrInvalidCode
+	}
+
 	if claims.TOTPSetup != "" {
 		sealed, err := s.box.Seal(secret)
 		if err != nil {
@@ -54,16 +58,15 @@ func (s *Service) VerifyTwoFactor(
 	return s.issueTokens(ctx, claims.Subject, "", agent, ip)
 }
 
-// totpSecret finds the secret to check the code
-// against: the new one during setup, or the saved
-// one, decrypted.
 func (s *Service) totpSecret(
 	ctx context.Context,
 	claims *Claims,
 ) (string, error) {
 	role, err := s.repo.RoleOf(ctx, claims.Subject)
 	if err != nil || role.Name == RolePatient {
-		return "", ErrInvalidToken
+		log.Printf("2fa %s: no active staff role: %v",
+			claims.Subject, err)
+		return "", httpx.ErrInvalidToken
 	}
 
 	if claims.TOTPSetup != "" {
@@ -71,8 +74,16 @@ func (s *Service) totpSecret(
 	}
 
 	if role.TOTPSecret == nil {
-		return "", ErrInvalidCode
+		log.Printf("2fa %s: no saved secret", claims.Subject)
+		return "", httpx.ErrInvalidCode
 	}
 
-	return s.box.Open(*role.TOTPSecret)
+	secret, err := s.box.Open(*role.TOTPSecret)
+	if err != nil {
+		log.Printf("2fa %s: saved secret could not be decrypted, "+
+			"ENCRYPTION_KEY differs from the one used at setup",
+			claims.Subject)
+	}
+
+	return secret, err
 }

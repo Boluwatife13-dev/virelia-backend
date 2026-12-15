@@ -6,23 +6,25 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (s *Service) checkLogin(
 	ctx context.Context, req LoginRequest,
 ) (*User, error) {
 	user, err := s.repo.FindUser(ctx, "email", normalize(req.Email))
-	if err != nil && !errors.Is(err, ErrNotFound) {
+	if err != nil && !errors.Is(err, httpx.ErrAccountNotFound) {
 		return nil, err
 	}
 
 	switch {
 	case err != nil || !passwordMatches(user, req.Password):
-		return nil, ErrWrongLogin
+		return nil, httpx.ErrWrongLogin
 	case user.Status != "active":
-		return nil, ErrInactive
+		return nil, httpx.ErrInactive
 	case user.EmailVerifiedAt == nil:
-		return nil, ErrNotVerified
+		return nil, httpx.ErrNotVerified
 	}
 
 	return user, nil
@@ -38,7 +40,7 @@ func (s *Service) Login(
 
 	role, err := s.repo.RoleOf(ctx, user.ID)
 	if err != nil || role.Name != RolePatient {
-		return nil, ErrWrongLogin
+		return nil, httpx.ErrWrongLogin
 	}
 
 	return s.issueTokens(ctx, user.ID, "", agent, ip)
@@ -49,12 +51,12 @@ func (s *Service) Refresh(
 ) (*TokenPair, error) {
 	t, err := s.repo.UseRefreshToken(ctx, hashToken(token))
 	if err != nil || time.Now().After(t.ExpiresAt) {
-		return nil, ErrInvalidToken
+		return nil, httpx.ErrInvalidToken
 	}
 
 	user, err := s.repo.FindUser(ctx, "id", t.UserID)
 	if err != nil || user.Status != "active" {
-		return nil, ErrInvalidToken
+		return nil, httpx.ErrInvalidToken
 	}
 
 	return s.issueTokens(ctx, t.UserID, t.FamilyID, agent, ip)

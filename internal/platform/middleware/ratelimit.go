@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+
+	"virelia/internal/platform/httpx"
 )
 
 func RateLimit(max int, window time.Duration) gin.HandlerFunc {
@@ -33,7 +35,7 @@ func RateLimit(max int, window time.Duration) gin.HandlerFunc {
 		mu.Unlock()
 
 		if !allowed {
-			stop(c, 429, "too many attempts, try again later")
+			httpx.Fail(c, httpx.ErrTooManyTries, nil)
 			return
 		}
 

@@ -7,6 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"virelia/internal/consent"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (s *Service) answer(
@@ -45,7 +47,7 @@ func find(
 		&a.ToFacilityID,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return ErrNotFound
+		return httpx.ErrReferralNotFound
 	}
 
 	a.Subject = "referral"

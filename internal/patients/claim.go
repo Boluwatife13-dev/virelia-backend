@@ -3,13 +3,10 @@ package patients
 import (
 	"context"
 	"crypto/rand"
-	"errors"
 	"fmt"
 	"math/big"
-)
 
-var ErrNoClaim = errors.New(
-	"patient not found or already has an online account",
+	"virelia/internal/platform/httpx"
 )
 
 const claimHours = 48
@@ -69,7 +66,7 @@ func (r *Repository) SaveClaimCode(
 	}
 
 	if tag.RowsAffected() == 0 {
-		return ErrNoClaim
+		return httpx.ErrNoClaimablePatient
 	}
 
 	return nil

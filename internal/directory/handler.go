@@ -8,10 +8,6 @@ import (
 	"virelia/internal/platform/httpx"
 )
 
-var statusFor = map[error]int{
-	ErrBadHours: 400,
-}
-
 func Routes(
 	r *gin.RouterGroup,
 	s *Service,
@@ -29,13 +25,13 @@ func Routes(
 
 		list, err := s.Search(c, q)
 
-		httpx.Respond(c, 200, gin.H{"doctors": list}, err, statusFor)
+		httpx.Respond(c, 200, gin.H{"doctors": list}, err, nil)
 	})
 
 	r.GET("/doctors/:id/hours", func(c *gin.Context) {
 		hours, err := s.Hours(c, c.Param("id"))
 
-		httpx.Respond(c, 200, gin.H{"hours": hours}, err, statusFor)
+		httpx.Respond(c, 200, gin.H{"hours": hours}, err, nil)
 	})
 
 	d := r.Group("/doctor", doctorGuards...)
@@ -66,5 +62,5 @@ func Routes(
 }
 
 func reply(c *gin.Context, msg string, err error) {
-	httpx.Respond(c, 200, gin.H{"message": msg}, err, statusFor)
+	httpx.Respond(c, 200, gin.H{"message": msg}, err, nil)
 }

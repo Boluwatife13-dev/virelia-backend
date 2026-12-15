@@ -43,10 +43,6 @@ type ApplyRequest struct {
 	DirectorPhone    string `json:"director_phone" binding:"required,e164"`
 }
 
-type CheckRequest struct {
-	Note string `json:"note" binding:"required,max=500"`
-}
-
 type RejectRequest struct {
 	Reason string `json:"reason" binding:"required,max=500"`
 }

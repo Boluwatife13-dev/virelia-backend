@@ -6,11 +6,8 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
-)
 
-var (
-	ErrSameHospital = errors.New("you cannot request records from your own hospital")
-	ErrNoRecords    = errors.New("no records for this patient at that hospital, or the appointment is not at your hospital")
+	"virelia/internal/platform/httpx"
 )
 
 type AskRequest struct {
@@ -50,7 +47,7 @@ func (s *Service) Ask(
 	req AskRequest,
 ) (string, error) {
 	if req.HoldingFacilityID == facilityID {
-		return "", ErrSameHospital
+		return "", httpx.ErrTransferSameHospital
 	}
 
 	networkID := strings.ToUpper(strings.TrimSpace(req.PatientNetworkID))
@@ -63,7 +60,7 @@ func (s *Service) Ask(
 	).Scan(&id)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrNoRecords
+		return "", httpx.ErrNoRecordsToTransfer
 	}
 
 	return id, err

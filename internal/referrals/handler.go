@@ -3,21 +3,8 @@ package referrals
 import (
 	"github.com/gin-gonic/gin"
 
-	"virelia/internal/appointments"
 	"virelia/internal/platform/httpx"
 )
-
-var statusFor = map[error]int{
-	ErrNoPatient:    404,
-	ErrNotFound:     404,
-	ErrSameHospital: 400,
-	ErrWrongPatient: 400,
-
-	appointments.ErrNoDoctor:      404,
-	appointments.ErrTaken:         409,
-	appointments.ErrBadTime:       400,
-	appointments.ErrOtherHospital: 403,
-}
 
 type handlers struct {
 	s *Service
@@ -27,11 +14,11 @@ func (h handlers) list(c *gin.Context, filter, value string) {
 	list, err := h.s.List(c, filter, value)
 
 	data := gin.H{"referrals": list}
-	httpx.Respond(c, 200, data, err, statusFor)
+	httpx.Respond(c, 200, data, err, nil)
 }
 
 func reply(c *gin.Context, msg string, err error) {
-	httpx.Respond(c, 200, gin.H{"message": msg}, err, statusFor)
+	httpx.Respond(c, 200, gin.H{"message": msg}, err, nil)
 }
 
 func (h handlers) myList(c *gin.Context) {

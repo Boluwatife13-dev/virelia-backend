@@ -10,15 +10,13 @@ import (
 	"fmt"
 	"math/big"
 	"time"
+
+	"virelia/internal/platform/httpx"
 )
 
 const (
 	otpTTL      = 10 * time.Minute
 	maxAttempts = 5
-)
-
-var ErrInvalidCode = errors.New(
-	"invalid or expired code",
 )
 
 func newCode() (string, error) {
@@ -109,8 +107,8 @@ func (r *Repository) CheckOTP(
 		maxAttempts,
 	).Scan(&id, &savedHash, &expiresAt)
 
-	if errors.Is(dbError(err), ErrNotFound) {
-		return ErrInvalidCode
+	if errors.Is(dbError(err), httpx.ErrAccountNotFound) {
+		return httpx.ErrInvalidCode
 	}
 
 	if err != nil {
@@ -125,7 +123,7 @@ func (r *Repository) CheckOTP(
 	expired := time.Now().After(expiresAt)
 
 	if !matches || expired {
-		return ErrInvalidCode
+		return httpx.ErrInvalidCode
 	}
 
 	_, err = r.db.Exec(

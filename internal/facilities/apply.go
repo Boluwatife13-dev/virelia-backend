@@ -3,14 +3,11 @@ package facilities
 import (
 	"context"
 	"crypto/rand"
-	"errors"
 	"html"
 	"strings"
 	"time"
-)
 
-var ErrBadExpiry = errors.New(
-	"licence expiry must be a future date",
+	"virelia/internal/platform/httpx"
 )
 
 func trackingCode() string {
@@ -38,7 +35,7 @@ func (s *Service) Apply(
 	expiry, err := time.Parse("2006-01-02", req.LicenceExpiresAt)
 
 	if err != nil || expiry.Before(time.Now()) {
-		return nil, ErrBadExpiry
+		return nil, httpx.ErrBadExpiry
 	}
 
 	f := &Facility{

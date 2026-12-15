@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 const hide = `
@@ -31,7 +33,7 @@ func (s *Service) DeleteMine(
 		}
 
 		if tag.RowsAffected() == 0 {
-			return ErrNotFound
+			return httpx.ErrFileNotFound
 		}
 
 		_, err = tx.Exec(ctx, dropData, fileID)

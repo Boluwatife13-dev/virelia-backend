@@ -1,6 +1,10 @@
 package prescriptions
 
-import "context"
+import (
+	"context"
+
+	"virelia/internal/platform/httpx"
+)
 
 func (s *Service) change(
 	ctx context.Context,
@@ -10,7 +14,7 @@ func (s *Service) change(
 	tag, err := s.db.Exec(ctx, query, args...)
 
 	if err == nil && tag.RowsAffected() == 0 {
-		return ErrNotFound
+		return httpx.ErrPrescriptionNotFound
 	}
 
 	return err

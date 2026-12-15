@@ -1,16 +1,9 @@
 package guardians
 
 import (
-	"errors"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-)
-
-var (
-	ErrNoGuardian = errors.New("guardian not found")
-	ErrExists     = errors.New("a patient with this NIN already exists")
-	ErrNotFound   = errors.New("link not found")
 )
 
 type Repository struct {

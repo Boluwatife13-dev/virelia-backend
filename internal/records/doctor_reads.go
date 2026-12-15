@@ -12,7 +12,7 @@ func (h doctorHandlers) patient(c *gin.Context) {
 	h.done(c, "record.view", patient, err)
 
 	data := gin.H{"records": list}
-	httpx.Respond(c, 200, data, err, statusFor)
+	httpx.Respond(c, 200, data, err, nil)
 }
 
 func (h doctorHandlers) history(c *gin.Context) {
@@ -21,7 +21,7 @@ func (h doctorHandlers) history(c *gin.Context) {
 	h.done(c, "record.history", patient, err)
 
 	data := gin.H{"versions": list}
-	httpx.Respond(c, 200, data, err, statusFor)
+	httpx.Respond(c, 200, data, err, nil)
 }
 
 func (h doctorHandlers) attached(c *gin.Context) {
@@ -35,5 +35,5 @@ func (h doctorHandlers) attached(c *gin.Context) {
 	h.done(c, "record.view_attached", patient, err)
 
 	data := gin.H{"records": list}
-	httpx.Respond(c, 200, data, err, statusFor)
+	httpx.Respond(c, 200, data, err, nil)
 }

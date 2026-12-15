@@ -2,20 +2,14 @@ package auth
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
 
 	"virelia/internal/platform/crypt"
-)
 
-var (
-	ErrWrongLogin  = errors.New("invalid email or password")
-	ErrNotVerified = errors.New("please verify your email first")
-	ErrInactive    = errors.New("this account is not active")
-	ErrBadDOB      = errors.New("enter a valid date of birth")
+	"virelia/internal/platform/httpx"
 )
 
 type Mailer interface {
@@ -46,7 +40,7 @@ func NewService(
 func (s *Service) Register(ctx context.Context, req RegisterRequest) error {
 	dob, err := time.Parse("2006-01-02", req.DateOfBirth)
 	if err != nil || dob.After(time.Now()) {
-		return ErrBadDOB
+		return httpx.ErrBadDOB
 	}
 
 	hash, err := bcrypt.GenerateFromPassword(

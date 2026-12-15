@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"strings"
+
+	"virelia/internal/platform/httpx"
 )
 
 type Service struct {
@@ -22,7 +24,7 @@ type Doctor struct {
 func checkSize(data map[string]any) error {
 	b, err := json.Marshal(data)
 	if err != nil || len(b) > 20000 || len(data) == 0 {
-		return ErrTooBig
+		return httpx.ErrRecordTooBig
 	}
 
 	return nil
@@ -39,7 +41,7 @@ func (s *Service) mustTreat(
 	}
 
 	if !ok {
-		return ErrNotAllowed
+		return httpx.ErrRecordNotAllowed
 	}
 
 	return nil

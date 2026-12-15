@@ -2,14 +2,9 @@ package facilities
 
 import (
 	"context"
-	"errors"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-)
-
-var ErrNotPending = errors.New(
-	"hospital not found or already reviewed",
 )
 
 type Repository struct {

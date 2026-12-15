@@ -1,6 +1,10 @@
 package files
 
-import "net/http"
+import (
+	"net/http"
+
+	"virelia/internal/platform/httpx"
+)
 
 var allowed = map[string]string{
 	"application/pdf": ".pdf",
@@ -10,17 +14,17 @@ var allowed = map[string]string{
 
 func check(data []byte) (string, error) {
 	if len(data) == 0 {
-		return "", ErrEmpty
+		return "", httpx.ErrFileEmpty
 	}
 
 	if len(data) > MaxBytes {
-		return "", ErrTooBig
+		return "", httpx.ErrFileTooBig
 	}
 
 	kind := http.DetectContentType(data)
 
 	if _, ok := allowed[kind]; !ok {
-		return "", ErrBadType
+		return "", httpx.ErrFileType
 	}
 
 	return kind, nil

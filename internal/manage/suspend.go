@@ -1,32 +1,25 @@
 package manage
 
 import (
-    "context"
-    "errors"
-    "strings"
+	"context"
+	"strings"
 
-    "github.com/gin-gonic/gin"
-    "github.com/jackc/pgx/v5"
+	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
 
-    "virelia/internal/platform/httpx"
+	"virelia/internal/platform/httpx"
 )
 
-var ErrNoFacility = errors.New("hospital not found or not in that state")
-
-var suspendCodes = map[error]int{
-    ErrNoFacility: 404,
-}
-
 type ReasonRequest struct {
-    Reason string `json:"reason" binding:"required,max=500"`
+	Reason string `json:"reason" binding:"required,max=500"`
 }
 
 func (s *Service) Suspend(
-    ctx context.Context,
-    facilityID, adminID, reason string,
+	ctx context.Context,
+	facilityID, adminID, reason string,
 ) error {
-    return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-        tag, err := tx.Exec(ctx, `
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `
             UPDATE facilities
             SET status = 'suspended',
                 suspension_reason = $2,
@@ -35,16 +28,16 @@ func (s *Service) Suspend(
                 updated_at = now()
             WHERE id::text = $1
             AND status = 'approved'`,
-            facilityID, strings.TrimSpace(reason), adminID)
-        if err != nil {
-            return err
-        }
+			facilityID, strings.TrimSpace(reason), adminID)
+		if err != nil {
+			return err
+		}
 
-        if tag.RowsAffected() == 0 {
-            return ErrNoFacility
-        }
+		if tag.RowsAffected() == 0 {
+			return httpx.ErrFacilityState
+		}
 
-        _, err = tx.Exec(ctx, `
+		_, err = tx.Exec(ctx, `
             UPDATE refresh_tokens
             SET revoked_at = now()
             WHERE revoked_at IS NULL
@@ -53,15 +46,15 @@ func (s *Service) Suspend(
               WHERE facility_id::text = $1
             )`, facilityID)
 
-        return err
-    })
+		return err
+	})
 }
 
 func (s *Service) Reinstate(
-    ctx context.Context,
-    facilityID, adminID string,
+	ctx context.Context,
+	facilityID, adminID string,
 ) error {
-    return s.change(ctx, ErrNoFacility, `
+	return s.change(ctx, httpx.ErrFacilityState, `
         UPDATE facilities
         SET status = 'approved',
             suspension_reason = NULL,
@@ -70,29 +63,29 @@ func (s *Service) Reinstate(
             updated_at = now()
         WHERE id::text = $1
         AND status = 'suspended'`,
-        facilityID, adminID)
+		facilityID, adminID)
 }
 
 func suspendRoutes(r *gin.RouterGroup, s *Service, g Guards) {
-    p := r.Group("/platform/facilities/:id", g.Login, g.Platform)
+	p := r.Group("/platform/facilities/:id", g.Login, g.Platform)
 
-    p.POST("/suspend", func(c *gin.Context) {
-        var req ReasonRequest
+	p.POST("/suspend", func(c *gin.Context) {
+		var req ReasonRequest
 
-        if !httpx.Bind(c, &req) {
-            return
-        }
+		if !httpx.Bind(c, &req) {
+			return
+		}
 
-        err := s.Suspend(c, c.Param("id"), me(c), req.Reason)
+		err := s.Suspend(c, c.Param("id"), me(c), req.Reason)
 
-        reply(c, suspendCodes, 200,
-            gin.H{"message": "hospital suspended, staff logged out"}, err)
-    })
+		reply(c, nil, 200,
+			gin.H{"message": "hospital suspended, staff logged out"}, err)
+	})
 
-    p.POST("/reinstate", func(c *gin.Context) {
-        err := s.Reinstate(c, c.Param("id"), me(c))
+	p.POST("/reinstate", func(c *gin.Context) {
+		err := s.Reinstate(c, c.Param("id"), me(c))
 
-        reply(c, suspendCodes, 200,
-            gin.H{"message": "hospital reinstated"}, err)
-    })
+		reply(c, nil, 200,
+			gin.H{"message": "hospital reinstated"}, err)
+	})
 }

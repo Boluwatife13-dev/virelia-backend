@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 const create = `
@@ -37,7 +39,7 @@ func (s *Service) Create(
 	req CreateRequest,
 ) (string, error) {
 	if req.ToFacilityID == facilityID {
-		return "", ErrSameHospital
+		return "", httpx.ErrReferSameHospital
 	}
 
 	networkID := strings.ToUpper(strings.TrimSpace(req.PatientNetworkID))
@@ -54,7 +56,7 @@ func (s *Service) Create(
 	).Scan(&id)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrNoPatient
+		return "", httpx.ErrReferralPatient
 	}
 
 	return id, err

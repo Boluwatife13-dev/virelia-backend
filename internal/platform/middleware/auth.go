@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"virelia/internal/auth"
+	"virelia/internal/platform/httpx"
 )
 
 func RequireLogin(secret string) gin.HandlerFunc {
@@ -15,7 +16,7 @@ func RequireLogin(secret string) gin.HandlerFunc {
 
 		claims, err := auth.ParseAccessToken(token, secret)
 		if err != nil {
-			stop(c, 401, "please log in")
+			httpx.Fail(c, httpx.ErrLoginRequired, nil)
 			return
 		}
 
@@ -25,8 +26,4 @@ func RequireLogin(secret string) gin.HandlerFunc {
 
 		c.Next()
 	}
-}
-
-func stop(c *gin.Context, status int, message string) {
-	c.AbortWithStatusJSON(status, gin.H{"error": message})
 }

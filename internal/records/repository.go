@@ -2,18 +2,11 @@ package records
 
 import (
 	"context"
-	"errors"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-)
 
-var (
-	ErrNoPatient  = errors.New("patient not found")
-	ErrNotFound   = errors.New("record not found")
-	ErrNotAllowed = errors.New("you cannot see or change this record")
-	ErrOldVersion = errors.New("only the latest version can be corrected")
-	ErrTooBig     = errors.New("record details are too long")
+	"virelia/internal/platform/httpx"
 )
 
 type Repository struct {
@@ -58,7 +51,7 @@ func (r *Repository) get(ctx context.Context, id string) (*Entry, error) {
 	}
 
 	if len(list) == 0 {
-		return nil, ErrNotFound
+		return nil, httpx.ErrRecordNotFound
 	}
 
 	return &list[0], nil

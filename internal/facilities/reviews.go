@@ -7,10 +7,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-var ErrNeedsSecond = errors.New(
-	"a different admin must check this hospital first",
-)
-
 func (r *Repository) List(
 	ctx context.Context,
 	status string,

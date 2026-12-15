@@ -1,61 +1,63 @@
 package care
 
 import (
-    "context"
-    "errors"
-    "strings"
+	"context"
+	"errors"
+	"strings"
 
-    "github.com/jackc/pgx/v5"
-    "github.com/jackc/pgx/v5/pgconn"
-    "github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"virelia/internal/platform/httpx"
 )
 
 type Service struct {
-    db *pgxpool.Pool
+	db *pgxpool.Pool
 }
 
 func NewService(db *pgxpool.Pool) *Service {
-    return &Service{db}
+	return &Service{db}
 }
 
 func duplicate(err error) bool {
-    var pgErr *pgconn.PgError
+	var pgErr *pgconn.PgError
 
-    return errors.As(err, &pgErr) && pgErr.Code == "23505"
+	return errors.As(err, &pgErr) && pgErr.Code == "23505"
 }
 
 func (s *Service) patientID(
-    ctx context.Context,
-    column, value string,
+	ctx context.Context,
+	column, value string,
 ) (string, error) {
-    var id string
+	var id string
 
-    err := s.db.QueryRow(ctx,
-        `SELECT id FROM patients WHERE `+column+` = $1`, value,
-    ).Scan(&id)
+	err := s.db.QueryRow(ctx,
+		`SELECT id FROM patients WHERE `+column+` = $1`, value,
+	).Scan(&id)
 
-    if errors.Is(err, pgx.ErrNoRows) {
-        return "", ErrNoPatient
-    }
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", httpx.ErrPatientNotFound
+	}
 
-    return id, err
+	return id, err
 }
 
 func (s *Service) treated(
-    ctx context.Context,
-    d Staff,
-    networkID string,
+	ctx context.Context,
+	d Staff,
+	networkID string,
 ) (string, error) {
-    networkID = strings.ToUpper(strings.TrimSpace(networkID))
+	networkID = strings.ToUpper(strings.TrimSpace(networkID))
 
-    patient, err := s.patientID(ctx, "network_id", networkID)
-    if err != nil {
-        return "", err
-    }
+	patient, err := s.patientID(ctx, "network_id", networkID)
+	if err != nil {
+		return "", err
+	}
 
-    var ok bool
+	var ok bool
 
-    err = s.db.QueryRow(ctx, `
+	err = s.db.QueryRow(ctx, `
         SELECT EXISTS (
             SELECT 1 FROM appointments
             WHERE doctor_id = $1
@@ -63,11 +65,11 @@ func (s *Service) treated(
             AND patient_id = $3
             AND status <> 'cancelled'
         )`, d.ID, d.FacilityID, patient,
-    ).Scan(&ok)
+	).Scan(&ok)
 
-    if err == nil && !ok {
-        return "", ErrNotTreating
-    }
+	if err == nil && !ok {
+		return "", httpx.ErrNotTreating
+	}
 
-    return patient, err
+	return patient, err
 }

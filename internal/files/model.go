@@ -1,20 +1,10 @@
 package files
 
 import (
-	"errors"
 	"time"
 )
 
 const MaxBytes = 5 << 20
-
-var (
-	ErrNoPatient  = errors.New("patient not found")
-	ErrNotFound   = errors.New("file not found")
-	ErrNotAllowed = errors.New("you cannot see this patient's files")
-	ErrBadType    = errors.New("only PDF, JPG and PNG files are allowed")
-	ErrTooBig     = errors.New("file is larger than 5 MB")
-	ErrEmpty      = errors.New("file is empty")
-)
 
 type File struct {
 	ID          string    `json:"id"`

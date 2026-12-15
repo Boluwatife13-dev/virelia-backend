@@ -7,13 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-)
 
-var (
-	ErrNoDoctor  = errors.New("doctor not found or not taking bookings")
-	ErrNoPatient = errors.New("patient not found")
-	ErrTaken     = errors.New("that time is no longer free")
-	ErrNotFound  = errors.New("appointment not found or cannot be changed")
+	"virelia/internal/platform/httpx"
 )
 
 type Repository struct {
@@ -45,7 +40,7 @@ func (r *Repository) doctor(ctx context.Context, id string) (doctor, error) {
 	).Scan(&d.FacilityID, &d.SlotMinutes)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return d, ErrNoDoctor
+		return d, httpx.ErrDoctorNotFound
 	}
 
 	return d, err
@@ -63,7 +58,7 @@ func (r *Repository) patientFor(
 	).Scan(&id)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrNoPatient
+		return "", httpx.ErrPatientNotFound
 	}
 
 	return id, err
@@ -98,7 +93,7 @@ func (r *Repository) insert(
 	var pgErr *pgconn.PgError
 
 	if errors.As(err, &pgErr) && pgErr.Code == "23P01" {
-		return "", ErrTaken
+		return "", httpx.ErrSlotTaken
 	}
 
 	return id, err

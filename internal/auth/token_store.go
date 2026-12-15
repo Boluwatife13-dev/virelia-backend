@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"time"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (r *Repository) SaveRefreshToken(
@@ -34,14 +36,14 @@ func (r *Repository) UseRefreshToken(
 		RETURNING user_id, family_id, expires_at`, hash,
 	).Scan(&t.UserID, &t.FamilyID, &t.ExpiresAt)
 
-	if errors.Is(dbError(err), ErrNotFound) {
+	if errors.Is(dbError(err), httpx.ErrAccountNotFound) {
 		r.db.Exec(ctx, `
 			UPDATE refresh_tokens SET revoked_at = now()
 			WHERE revoked_at IS NULL AND family_id = (
 			  SELECT family_id FROM refresh_tokens
 			  WHERE token_hash = $1)`, hash)
 
-		return nil, ErrInvalidToken
+		return nil, httpx.ErrInvalidToken
 	}
 
 	return &t, err

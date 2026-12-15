@@ -32,7 +32,7 @@ func (h doctorHandlers) add(c *gin.Context) {
 	h.done(c, "record.add", patient, err)
 
 	data := gin.H{"message": "record saved", "id": id}
-	httpx.Respond(c, 201, data, err, statusFor)
+	httpx.Respond(c, 201, data, err, nil)
 }
 
 func (h doctorHandlers) correct(c *gin.Context) {
@@ -46,5 +46,5 @@ func (h doctorHandlers) correct(c *gin.Context) {
 	h.done(c, "record.correct", patient, err)
 
 	data := gin.H{"message": "correction saved", "id": id}
-	httpx.Respond(c, 201, data, err, statusFor)
+	httpx.Respond(c, 201, data, err, nil)
 }

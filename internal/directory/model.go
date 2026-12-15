@@ -21,7 +21,6 @@ type Search struct {
 	MaxFee     int
 }
 
-
 type ProfileRequest struct {
 	FeeNaira    int    `json:"fee_naira" binding:"min=0,max=10000000"`
 	SlotMinutes int    `json:"slot_minutes" binding:"required,oneof=15 20 30 45 60"`

@@ -28,7 +28,7 @@ func DoctorRoutes(
 		logged(c, a, "file.add", patient, err)
 
 		data := gin.H{"message": "file uploaded", "id": id}
-		httpx.Respond(c, 201, data, err, statusFor)
+		httpx.Respond(c, 201, data, err, nil)
 	})
 
 	g.GET("/patients/:id/files", func(c *gin.Context) {
@@ -37,7 +37,7 @@ func DoctorRoutes(
 		list, patient, err := s.ForPatient(c, d, c.Param("id"))
 		logged(c, a, "file.list", patient, err)
 
-		httpx.Respond(c, 200, gin.H{"files": list}, err, statusFor)
+		httpx.Respond(c, 200, gin.H{"files": list}, err, nil)
 	})
 
 	g.GET("/files/:id", func(c *gin.Context) {
@@ -47,7 +47,7 @@ func DoctorRoutes(
 		logged(c, a, "file.view", patient, err)
 
 		if err != nil {
-			httpx.Respond(c, 200, nil, err, statusFor)
+			httpx.Respond(c, 200, nil, err, nil)
 			return
 		}
 

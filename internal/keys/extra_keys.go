@@ -18,7 +18,7 @@ func extraKeyRoutes(
 	reg.POST("/register/begin", func(c *gin.Context) {
 		options, err := s.BeginRegister(c, c.GetString("user_id"))
 
-		httpx.Respond(c, 200, options, err, statusFor)
+		httpx.Respond(c, 200, options, err, nil)
 	})
 
 	reg.POST("/register/finish", func(c *gin.Context) {
@@ -26,6 +26,6 @@ func extraKeyRoutes(
 
 		data := gin.H{"message": "backup key added"}
 
-		httpx.Respond(c, 201, data, err, statusFor)
+		httpx.Respond(c, 201, data, err, nil)
 	})
 }

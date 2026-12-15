@@ -6,13 +6,6 @@ import (
 	"virelia/internal/platform/httpx"
 )
 
-var statusFor = map[error]int{
-	ErrNoGuardian: 404,
-	ErrExists:     409,
-	ErrNotFound:   404,
-	ErrNotChild:   400,
-}
-
 func Routes(
 	r *gin.RouterGroup,
 	s *Service,
@@ -40,7 +33,7 @@ func Routes(
 
 		data := gin.H{"guardians": list}
 
-		httpx.Respond(c, 200, data, err, statusFor)
+		httpx.Respond(c, 200, data, err, nil)
 	})
 
 	g.POST("/:id/verify", func(c *gin.Context) {
@@ -62,11 +55,11 @@ func added(c *gin.Context, networkID string, err error) {
 		"network_id": networkID,
 	}
 
-	httpx.Respond(c, 201, data, err, statusFor)
+	httpx.Respond(c, 201, data, err, nil)
 }
 
 func reply(c *gin.Context, msg string, err error) {
 	data := gin.H{"message": msg}
 
-	httpx.Respond(c, 200, data, err, statusFor)
+	httpx.Respond(c, 200, data, err, nil)
 }

@@ -6,16 +6,6 @@ import (
 	"virelia/internal/platform/httpx"
 )
 
-var statusFor = map[error]int{
-	ErrBadExpiry:     400,
-	ErrNotPending:    404,
-	ErrNeedsSecond:   409,
-	ErrNoApplication: 404,
-	ErrBadDocument:   400,
-	ErrClosed:        409,
-	ErrNoDocument:    404,
-}
-
 func Routes(
 	r *gin.RouterGroup,
 	s *Service,
@@ -40,7 +30,7 @@ func Routes(
 			"tracking_code": code,
 		}
 
-		httpx.Respond(c, 201, data, err, statusFor)
+		httpx.Respond(c, 201, data, err, nil)
 	})
 
 	trackingRoutes(r, s)
@@ -54,22 +44,7 @@ func Routes(
 
 		data := gin.H{"facilities": list}
 
-		httpx.Respond(c, 200, data, err, statusFor)
-	})
-
-	p.POST("/:id/check", func(c *gin.Context) {
-		var req CheckRequest
-
-		if !httpx.Bind(c, &req) {
-			return
-		}
-
-		id := c.Param("id")
-		me := c.GetString("user_id")
-
-		err := s.Check(c, id, me, req.Note)
-
-		reply(c, 200, "checked, waiting for a second admin", err)
+		httpx.Respond(c, 200, data, err, nil)
 	})
 
 	p.POST("/:id/approve", func(c *gin.Context) {
@@ -100,5 +75,5 @@ func Routes(
 func reply(c *gin.Context, status int, msg string, err error) {
 	data := gin.H{"message": msg}
 
-	httpx.Respond(c, status, data, err, statusFor)
+	httpx.Respond(c, status, data, err, nil)
 }

@@ -21,7 +21,7 @@ func (h handlers) create(c *gin.Context) {
 		"message": "waiting for the patient's consent",
 		"id":      id,
 	}
-	httpx.Respond(c, 201, data, err, statusFor)
+	httpx.Respond(c, 201, data, err, nil)
 }
 
 func (h handlers) cancel(c *gin.Context) {

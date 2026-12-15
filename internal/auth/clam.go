@@ -8,11 +8,8 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
-)
 
-var (
-	ErrBadClaim = errors.New("invalid or expired claim code")
-	ErrTooYoung = errors.New("patients under 18 can't claim an account yet")
+	"virelia/internal/platform/httpx"
 )
 
 type ClaimRequest struct {
@@ -71,19 +68,19 @@ func (r *Repository) ClaimPatient(
 		networkID, maxAttempts,
 	).Scan(&patientID, &savedHash, &dob)
 
-	if errors.Is(dbError(err), ErrNotFound) {
-		return ErrBadClaim
+	if errors.Is(dbError(err), httpx.ErrAccountNotFound) {
+		return httpx.ErrBadClaim
 	}
 	if err != nil {
 		return err
 	}
 
 	if !hmac.Equal([]byte(savedHash), []byte(codeHash)) {
-		return ErrBadClaim
+		return httpx.ErrBadClaim
 	}
 
 	if dob.AddDate(18, 0, 0).After(time.Now()) {
-		return ErrTooYoung
+		return httpx.ErrTooYoung
 	}
 
 	tx, err := r.db.Begin(ctx)
@@ -113,7 +110,7 @@ func (r *Repository) ClaimPatient(
 		return dbError(err)
 	}
 	if tag.RowsAffected() == 0 {
-		return ErrBadClaim
+		return httpx.ErrBadClaim
 	}
 
 	_, err = tx.Exec(ctx,

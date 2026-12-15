@@ -1,26 +1,28 @@
 package care
 
 import (
-    "context"
-    "errors"
-    "strings"
+	"context"
+	"errors"
+	"strings"
 
-    "github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (s *Service) Rate(
-    ctx context.Context,
-    userID, appointmentID string,
-    req RatingRequest,
+	ctx context.Context,
+	userID, appointmentID string,
+	req RatingRequest,
 ) error {
-    patient, err := s.patientID(ctx, "user_id", userID)
-    if err != nil {
-        return err
-    }
+	patient, err := s.patientID(ctx, "user_id", userID)
+	if err != nil {
+		return err
+	}
 
-    var id string
+	var id string
 
-    err = s.db.QueryRow(ctx, `
+	err = s.db.QueryRow(ctx, `
         INSERT INTO visit_ratings (
           appointment_id, patient_id, doctor_id,
           facility_id, stars, comment
@@ -32,25 +34,25 @@ func (s *Service) Rate(
         AND a.patient_id = $2
         AND a.status = 'completed'
         RETURNING id`,
-        appointmentID, patient, req.Stars,
-        strings.TrimSpace(req.Comment),
-    ).Scan(&id)
+		appointmentID, patient, req.Stars,
+		strings.TrimSpace(req.Comment),
+	).Scan(&id)
 
-    switch {
-    case errors.Is(err, pgx.ErrNoRows):
-        return ErrNotRatable
-    case duplicate(err):
-        return ErrRated
-    }
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		return httpx.ErrNotRatable
+	case duplicate(err):
+		return httpx.ErrRated
+	}
 
-    return err
+	return err
 }
 
 func (s *Service) Ratings(
-    ctx context.Context,
-    facilityID string,
+	ctx context.Context,
+	facilityID string,
 ) ([]DoctorRating, error) {
-    rows, _ := s.db.Query(ctx, `
+	rows, _ := s.db.Query(ctx, `
         SELECT st.user_id,
                st.first_name || ' ' || st.last_name,
                ROUND(AVG(r.stars), 1)::float8,
@@ -61,5 +63,5 @@ func (s *Service) Ratings(
         GROUP BY st.user_id, st.first_name, st.last_name
         ORDER BY 3 DESC`, facilityID)
 
-    return pgx.CollectRows(rows, pgx.RowToStructByPos[DoctorRating])
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[DoctorRating])
 }

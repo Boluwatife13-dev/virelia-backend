@@ -41,7 +41,7 @@ func (s *Service) AttachLocal(
 	}
 
 	if !found {
-		return 0, ErrNotFound
+		return 0, httpx.ErrRecordNotFound
 	}
 
 	tag, err := s.repo.db.Exec(ctx, attachLocal,
@@ -66,6 +66,6 @@ func AdminRoutes(
 
 		data := gin.H{"message": "records attached", "attached": n}
 
-		httpx.Respond(c, 200, data, err, statusFor)
+		httpx.Respond(c, 200, data, err, nil)
 	})
 }

@@ -1,10 +1,12 @@
 package labs
 
 import (
-    "context"
-    "errors"
+	"context"
+	"errors"
 
-    "github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 const listQuery = `
@@ -22,64 +24,64 @@ const listQuery = `
     `
 
 func notFound(err error) error {
-    if errors.Is(err, pgx.ErrNoRows) {
-        return ErrNotFound
-    }
+	if errors.Is(err, pgx.ErrNoRows) {
+		return httpx.ErrLabNotFound
+	}
 
-    return err
+	return err
 }
 
 func (s *Service) list(
-    ctx context.Context,
-    where string,
-    args ...any,
+	ctx context.Context,
+	where string,
+	args ...any,
 ) ([]Order, error) {
-    rows, _ := s.db.Query(ctx,
-        listQuery+where+" ORDER BY l.created_at DESC LIMIT 100",
-        args...)
+	rows, _ := s.db.Query(ctx,
+		listQuery+where+" ORDER BY l.created_at DESC LIMIT 100",
+		args...)
 
-    return pgx.CollectRows(rows, pgx.RowToStructByPos[Order])
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[Order])
 }
 
 func (s *Service) ForPatient(
-    ctx context.Context,
-    d Staff,
-    networkID string,
+	ctx context.Context,
+	d Staff,
+	networkID string,
 ) ([]Order, string, error) {
-    patient, err := s.treated(ctx, d, networkID)
-    if err != nil {
-        return nil, "", err
-    }
+	patient, err := s.treated(ctx, d, networkID)
+	if err != nil {
+		return nil, "", err
+	}
 
-    list, err := s.list(ctx, "WHERE l.patient_id = $1", patient)
+	list, err := s.list(ctx, "WHERE l.patient_id = $1", patient)
 
-    return list, patient, err
+	return list, patient, err
 }
 
 func (s *Service) Queue(
-    ctx context.Context,
-    st Staff,
-    status string,
+	ctx context.Context,
+	st Staff,
+	status string,
 ) ([]Order, error) {
-    if status == "" {
-        status = "ordered"
-    }
+	if status == "" {
+		status = "ordered"
+	}
 
-    return s.list(ctx,
-        "WHERE l.facility_id = $1 AND l.status = $2",
-        st.FacilityID, status)
+	return s.list(ctx,
+		"WHERE l.facility_id = $1 AND l.status = $2",
+		st.FacilityID, status)
 }
 
 func (s *Service) Mine(
-    ctx context.Context,
-    userID string,
+	ctx context.Context,
+	userID string,
 ) ([]Order, error) {
-    patient, err := s.patientID(ctx, "user_id", userID)
-    if err != nil {
-        return nil, err
-    }
+	patient, err := s.patientID(ctx, "user_id", userID)
+	if err != nil {
+		return nil, err
+	}
 
-    return s.list(ctx,
-        "WHERE l.patient_id = $1 AND l.status <> 'cancelled'",
-        patient)
+	return s.list(ctx,
+		"WHERE l.patient_id = $1 AND l.status <> 'cancelled'",
+		patient)
 }

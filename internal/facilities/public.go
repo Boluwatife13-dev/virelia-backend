@@ -5,9 +5,9 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
-)
 
-var ErrNoHospital = errors.New("hospital not found")
+	"virelia/internal/platform/httpx"
+)
 
 type Public struct {
 	ID      string `json:"id"`
@@ -47,7 +47,7 @@ func (s *Service) Public(
 		&h.Address, &h.Email, &h.Phone, &h.Doctors,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, ErrNoHospital
+		return nil, httpx.ErrHospitalNotFound
 	}
 
 	return &h, err

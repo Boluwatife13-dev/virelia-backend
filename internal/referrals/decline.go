@@ -1,6 +1,10 @@
 package referrals
 
-import "context"
+import (
+	"context"
+
+	"virelia/internal/platform/httpx"
+)
 
 func (s *Service) Decline(
 	ctx context.Context,
@@ -14,7 +18,7 @@ func (s *Service) Decline(
 	}
 
 	if tag.RowsAffected() == 0 {
-		return ErrNotFound
+		return httpx.ErrReferralNotFound
 	}
 
 	return nil

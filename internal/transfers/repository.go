@@ -6,6 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"virelia/internal/platform/httpx"
 )
 
 type Repository struct {
@@ -51,7 +53,7 @@ func (r *Repository) patientOf(
 	).Scan(&id)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrNoPatient
+		return "", httpx.ErrPatientNotFound
 	}
 
 	return id, err

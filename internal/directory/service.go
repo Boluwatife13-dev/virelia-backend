@@ -2,11 +2,10 @@ package directory
 
 import (
 	"context"
-	"errors"
 	"strings"
-)
 
-var ErrBadHours = errors.New("each block must end after it starts")
+	"virelia/internal/platform/httpx"
+)
 
 type Service struct {
 	repo *Repository
@@ -38,7 +37,7 @@ func (s *Service) SetHours(
 ) error {
 	for _, h := range hours {
 		if h.Starts >= h.Ends {
-			return ErrBadHours
+			return httpx.ErrBadHours
 		}
 	}
 

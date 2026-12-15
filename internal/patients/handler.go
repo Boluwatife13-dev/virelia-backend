@@ -6,13 +6,6 @@ import (
 	"virelia/internal/platform/httpx"
 )
 
-var statusFor = map[error]int{
-	ErrExists:       409,
-	ErrBadBirthDate: 400,
-	ErrNoSearch:     400,
-	ErrNoClaim:      404,
-}
-
 func Routes(
 	r *gin.RouterGroup,
 	s *Service,
@@ -37,7 +30,7 @@ func Routes(
 			"network_id": id,
 		}
 
-		httpx.Respond(c, 201, data, err, statusFor)
+		httpx.Respond(c, 201, data, err, nil)
 	})
 
 	p.GET("/search", func(c *gin.Context) {
@@ -51,7 +44,7 @@ func Routes(
 
 		data := gin.H{"patients": list}
 
-		httpx.Respond(c, 200, data, err, statusFor)
+		httpx.Respond(c, 200, data, err, nil)
 	})
 
 	p.POST("/:id/claim-code", func(c *gin.Context) {
@@ -65,6 +58,6 @@ func Routes(
 			"message":          "give this code to the patient",
 		}
 
-		httpx.Respond(c, 201, data, err, statusFor)
+		httpx.Respond(c, 201, data, err, nil)
 	})
 }

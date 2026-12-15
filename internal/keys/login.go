@@ -3,6 +3,8 @@ package keys
 import (
 	"context"
 	"net/http"
+
+	"virelia/internal/platform/httpx"
 )
 
 // adminFrom reads the step-1 token and makes sure
@@ -20,7 +22,7 @@ func (s *Service) adminFrom(
 	}
 
 	if role != "platform_admin" {
-		return nil, ErrNotAdmin
+		return nil, httpx.ErrNotPlatformAdmin
 	}
 
 	a, err := s.repo.Admin(ctx, userID)
@@ -32,9 +34,9 @@ func (s *Service) adminFrom(
 
 	switch {
 	case needKey && !hasKey:
-		return nil, ErrNoKey
+		return nil, httpx.ErrNoKey
 	case !needKey && hasKey:
-		return nil, ErrHasKey
+		return nil, httpx.ErrHasKey
 	}
 
 	return a, nil
@@ -82,7 +84,7 @@ func (s *Service) FinishLogin(
 
 	cred, err := s.wa.FinishLogin(a, session, r)
 	if err != nil || cred.Authenticator.CloneWarning {
-		return nil, ErrBadKey
+		return nil, httpx.ErrKeyCheckFailed
 	}
 
 	err = s.repo.UpdateKey(ctx, cred)

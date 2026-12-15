@@ -2,16 +2,11 @@ package staff
 
 import (
 	"context"
-	"errors"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-)
 
-var (
-	ErrBadInvite = errors.New("this invite is invalid or has expired")
-	ErrExists    = errors.New("this email or phone is already registered")
-	ErrNotFound  = errors.New("staff member not found")
+	"virelia/internal/platform/httpx"
 )
 
 type Repository struct {
@@ -51,7 +46,7 @@ func (r *Repository) SetStatus(
 	)
 
 	if err == nil && tag.RowsAffected() == 0 {
-		return ErrNotFound
+		return httpx.ErrStaffNotFound
 	}
 
 	return err

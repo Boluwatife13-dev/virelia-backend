@@ -1,15 +1,7 @@
 package referrals
 
 import (
-	"errors"
 	"time"
-)
-
-var (
-	ErrNoPatient    = errors.New("patient or hospital not found, or not your patient")
-	ErrNotFound     = errors.New("referral not found or already handled")
-	ErrSameHospital = errors.New("you cannot refer to your own hospital")
-	ErrWrongPatient = errors.New("network ID does not match this referral")
 )
 
 type Referral struct {

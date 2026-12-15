@@ -6,6 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (r *Repository) CreateInvite(
@@ -64,9 +66,9 @@ func (r *Repository) Accept(
 
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		return nil, ErrBadInvite
+		return nil, httpx.ErrBadInvite
 	case errors.As(err, &pgErr) && pgErr.Code == "23505":
-		return nil, ErrExists
+		return nil, httpx.ErrStaffExists
 	}
 
 	return &in, err

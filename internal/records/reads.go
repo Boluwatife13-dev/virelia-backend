@@ -1,6 +1,10 @@
 package records
 
-import "context"
+import (
+	"context"
+
+	"virelia/internal/platform/httpx"
+)
 
 func (s *Service) MyRecord(ctx context.Context, userID string) ([]Entry, error) {
 	return s.repo.ForPatientUser(ctx, userID)
@@ -40,7 +44,7 @@ func (s *Service) History(
 	}
 
 	if e.FacilityID != d.FacilityID {
-		return nil, "", ErrNotAllowed
+		return nil, "", httpx.ErrRecordNotAllowed
 	}
 
 	if err := s.mustTreat(ctx, d, e.PatientID); err != nil {

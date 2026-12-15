@@ -5,6 +5,8 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (r *Repository) treats(
@@ -50,7 +52,7 @@ func (r *Repository) patientByNetworkID(
 	).Scan(&id)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrNoPatient
+		return "", httpx.ErrPatientNotFound
 	}
 
 	return id, err

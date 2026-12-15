@@ -7,6 +7,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (s *Service) AddAllergy(
@@ -37,7 +39,7 @@ func (s *Service) AddAllergy(
 	var pgErr *pgconn.PgError
 
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return "", ErrDuplicate
+		return "", httpx.ErrAllergyExists
 	}
 
 	return id, err

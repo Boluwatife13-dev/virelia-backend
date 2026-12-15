@@ -1,19 +1,19 @@
 package care
 
 import (
-    "context"
-    "encoding/json"
+	"context"
+	"encoding/json"
 )
 
 var sections = map[string]string{
-    "profile": `
+	"profile": `
         SELECT row_to_json(t) FROM (
           SELECT network_id, first_name, last_name,
                  date_of_birth, sex, state, address
           FROM patients WHERE id = $1
         ) t`,
 
-    "records": `
+	"records": `
         SELECT COALESCE(json_agg(t ORDER BY t.created_at), '[]')
         FROM (
           SELECT e.id, e.kind, e.data, e.version,
@@ -24,7 +24,7 @@ var sections = map[string]string{
           WHERE e.patient_id = $1
         ) t`,
 
-    "prescriptions": `
+	"prescriptions": `
         SELECT COALESCE(json_agg(t ORDER BY t.created_at), '[]')
         FROM (
           SELECT p.id, p.status, p.notes, p.ends_on,
@@ -42,7 +42,7 @@ var sections = map[string]string{
           WHERE p.patient_id = $1
         ) t`,
 
-    "labs": `
+	"labs": `
         SELECT COALESCE(json_agg(t ORDER BY t.created_at), '[]')
         FROM (
           SELECT l.test_name, l.status, l.summary,
@@ -55,14 +55,14 @@ var sections = map[string]string{
           AND l.status <> 'cancelled'
         ) t`,
 
-    "allergies": `
+	"allergies": `
         SELECT COALESCE(json_agg(t), '[]')
         FROM (
           SELECT substance, reaction, severity, created_at
           FROM allergies WHERE patient_id = $1
         ) t`,
 
-    "immunisations": `
+	"immunisations": `
         SELECT COALESCE(json_agg(t ORDER BY t.given_on), '[]')
         FROM (
           SELECT vaccine, dose_number, given_on,
@@ -72,26 +72,26 @@ var sections = map[string]string{
 }
 
 func (s *Service) Export(
-    ctx context.Context,
-    userID string,
+	ctx context.Context,
+	userID string,
 ) (map[string]json.RawMessage, error) {
-    patient, err := s.patientID(ctx, "user_id", userID)
-    if err != nil {
-        return nil, err
-    }
+	patient, err := s.patientID(ctx, "user_id", userID)
+	if err != nil {
+		return nil, err
+	}
 
-    out := map[string]json.RawMessage{}
+	out := map[string]json.RawMessage{}
 
-    for name, query := range sections {
-        var data []byte
+	for name, query := range sections {
+		var data []byte
 
-        err := s.db.QueryRow(ctx, query, patient).Scan(&data)
-        if err != nil {
-            return nil, err
-        }
+		err := s.db.QueryRow(ctx, query, patient).Scan(&data)
+		if err != nil {
+			return nil, err
+		}
 
-        out[name] = data
-    }
+		out[name] = data
+	}
 
-    return out, nil
+	return out, nil
 }

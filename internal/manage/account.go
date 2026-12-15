@@ -1,46 +1,39 @@
 package manage
 
 import (
-    "context"
-    "errors"
+	"context"
 
-    "github.com/gin-gonic/gin"
-    "github.com/jackc/pgx/v5"
-    "golang.org/x/crypto/bcrypt"
+	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
+	"golang.org/x/crypto/bcrypt"
 
-    "virelia/internal/platform/httpx"
+	"virelia/internal/platform/httpx"
 )
 
-var ErrBadPassword = errors.New("wrong password")
-
-var accountCodes = map[error]int{
-    ErrBadPassword: 403,
-}
-
 type DeleteRequest struct {
-    Password string `json:"password" binding:"required"`
+	Password string `json:"password" binding:"required"`
 }
 
 func (s *Service) DeleteAccount(
-    ctx context.Context,
-    userID, password string,
+	ctx context.Context,
+	userID, password string,
 ) error {
-    var hash string
+	var hash string
 
-    err := s.db.QueryRow(ctx,
-        `SELECT password_hash FROM users WHERE id = $1`, userID,
-    ).Scan(&hash)
-    if err != nil {
-        return err
-    }
+	err := s.db.QueryRow(ctx,
+		`SELECT password_hash FROM users WHERE id = $1`, userID,
+	).Scan(&hash)
+	if err != nil {
+		return err
+	}
 
-    err = bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
-    if err != nil {
-        return ErrBadPassword
-    }
+	err = bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
+	if err != nil {
+		return httpx.ErrBadPassword
+	}
 
-    return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-        _, err := tx.Exec(ctx, `
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, `
             UPDATE users
             SET status = 'deactivated',
                 email = 'deleted-' || id || '@virelia.invalid',
@@ -49,45 +42,45 @@ func (s *Service) DeleteAccount(
                 deleted_at = now(),
                 updated_at = now()
             WHERE id = $1`, userID)
-        if err != nil {
-            return err
-        }
+		if err != nil {
+			return err
+		}
 
-        _, err = tx.Exec(ctx, `
+		_, err = tx.Exec(ctx, `
             UPDATE patients
             SET address = NULL,
                 emergency_contact_name = NULL,
                 emergency_contact_phone = NULL,
                 updated_at = now()
             WHERE user_id = $1`, userID)
-        if err != nil {
-            return err
-        }
+		if err != nil {
+			return err
+		}
 
-        _, err = tx.Exec(ctx, `
+		_, err = tx.Exec(ctx, `
             UPDATE refresh_tokens
             SET revoked_at = now()
             WHERE user_id = $1
             AND revoked_at IS NULL`, userID)
 
-        return err
-    })
+		return err
+	})
 }
 
 func accountRoutes(r *gin.RouterGroup, s *Service, g Guards) {
-    m := r.Group("/me", g.Login, g.Patient)
+	m := r.Group("/me", g.Login, g.Patient)
 
-    m.POST("/delete-account", func(c *gin.Context) {
-        var req DeleteRequest
+	m.POST("/delete-account", func(c *gin.Context) {
+		var req DeleteRequest
 
-        if !httpx.Bind(c, &req) {
-            return
-        }
+		if !httpx.Bind(c, &req) {
+			return
+		}
 
-        err := s.DeleteAccount(c, me(c), req.Password)
+		err := s.DeleteAccount(c, me(c), req.Password)
 
-        reply(c, accountCodes, 200, gin.H{
-            "message": "account deleted; medical records are kept as the law requires",
-        }, err)
-    })
+		reply(c, nil, 200, gin.H{
+			"message": "account deleted; medical records are kept as the law requires",
+		}, err)
+	})
 }

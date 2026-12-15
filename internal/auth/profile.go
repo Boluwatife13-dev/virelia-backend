@@ -2,10 +2,9 @@ package auth
 
 import (
 	"context"
-	"errors"
-)
 
-var ErrNotPatient = errors.New("only patients can edit this profile")
+	"virelia/internal/platform/httpx"
+)
 
 type Profile struct {
 	User      *User    `json:"user"`
@@ -29,7 +28,7 @@ func (s *Service) Me(
 ) (*Profile, error) {
 	user, err := s.repo.FindUser(ctx, "id", userID)
 	if err != nil {
-		return nil, ErrInvalidToken
+		return nil, httpx.ErrInvalidToken
 	}
 
 	role, err := s.repo.RoleOf(ctx, userID)
@@ -68,7 +67,7 @@ func (s *Service) UpdateProfile(
 	}
 
 	if role.Name != RolePatient {
-		return nil, ErrNotPatient
+		return nil, httpx.ErrNotPatient
 	}
 
 	err = s.repo.UpdatePatientProfile(ctx, userID, req)

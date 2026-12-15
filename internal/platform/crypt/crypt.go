@@ -6,12 +6,9 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
-	"errors"
+
+	"virelia/internal/platform/httpx"
 )
-
-var ErrBadKey = errors.New("ENCRYPTION_KEY must be 64 hex characters")
-
-var ErrBadData = errors.New("could not decrypt")
 
 type Box struct {
 	gcm cipher.AEAD
@@ -22,7 +19,7 @@ func New(hexKey string) (*Box, error) {
 	key, err := hex.DecodeString(hexKey)
 
 	if err != nil || len(key) != 32 {
-		return nil, ErrBadKey
+		return nil, httpx.ErrBadEncryptionKey
 	}
 
 	block, err := aes.NewCipher(key)
@@ -57,14 +54,14 @@ func (b *Box) Open(sealed string) (string, error) {
 	size := b.gcm.NonceSize()
 
 	if err != nil || len(data) < size {
-		return "", ErrBadData
+		return "", httpx.ErrDecryptFailed
 	}
 
 	nonce, body := data[:size], data[size:]
 
 	text, err := b.gcm.Open(nil, nonce, body, nil)
 	if err != nil {
-		return "", ErrBadData
+		return "", httpx.ErrDecryptFailed
 	}
 
 	return string(text), nil

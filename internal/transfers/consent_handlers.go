@@ -6,12 +6,6 @@ import (
 	"virelia/internal/platform/httpx"
 )
 
-var askStatus = map[error]int{
-	ErrNotFound:     404,
-	ErrNoRecords:    404,
-	ErrSameHospital: 400,
-}
-
 type consentHandlers struct {
 	s *Service
 }
@@ -31,7 +25,7 @@ func (h consentHandlers) ask(c *gin.Context) {
 		"message": "waiting for the patient's consent",
 		"id":      id,
 	}
-	httpx.Respond(c, 201, data, err, askStatus)
+	httpx.Respond(c, 201, data, err, nil)
 }
 
 func (h consentHandlers) deskList(c *gin.Context) {

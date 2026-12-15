@@ -7,6 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"virelia/internal/consent"
+
+	"virelia/internal/platform/httpx"
 )
 
 const (
@@ -53,7 +55,7 @@ func (s *Service) answer(
 			&a.FromFacilityID,
 		)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrNotFound
+			return httpx.ErrTransferNotFound
 		}
 		if err != nil {
 			return err

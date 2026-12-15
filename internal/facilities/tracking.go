@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-)
 
-var ErrNoApplication = errors.New("application not found")
+	"virelia/internal/platform/httpx"
+)
 
 type Tracking struct {
 	Name            string    `json:"name"`
@@ -40,7 +40,7 @@ func (r *Repository) FindByTracking(
 	).Scan(&id, &t.Name, &t.Status, &t.RejectionReason, &t.CreatedAt)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", nil, ErrNoApplication
+		return "", nil, httpx.ErrNoApplication
 	}
 	if err != nil {
 		return "", nil, err

@@ -3,6 +3,8 @@ package auth
 import (
 	"context"
 	"time"
+
+	"virelia/internal/platform/httpx"
 )
 
 // StaffLogin is step 1: email and password.
@@ -19,7 +21,7 @@ func (s *Service) StaffLogin(
 
 	role, err := s.repo.RoleOf(ctx, user.ID)
 	if err != nil || role.Name == RolePatient {
-		return nil, ErrWrongLogin
+		return nil, httpx.ErrWrongLogin
 	}
 
 	claims := Claims{Role: role.Name}

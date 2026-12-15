@@ -2,14 +2,10 @@ package patients
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"time"
-)
 
-var (
-	ErrBadBirthDate = errors.New("date of birth can't be in the future")
-	ErrNoSearch     = errors.New("give a phone, NIN or network ID")
+	"virelia/internal/platform/httpx"
 )
 
 type IDs interface {
@@ -36,7 +32,7 @@ func (s *Service) Register(
 	dob, err := time.Parse("2006-01-02", req.DateOfBirth)
 
 	if err != nil || dob.After(time.Now()) {
-		return "", ErrBadBirthDate
+		return "", httpx.ErrFutureBirthDate
 	}
 
 	p := NewPatient{
@@ -68,7 +64,7 @@ func (s *Service) Find(
 	q Search,
 ) ([]Patient, error) {
 	if q.Phone == "" && q.NIN == "" && q.NetworkID == "" {
-		return nil, ErrNoSearch
+		return nil, httpx.ErrNoSearchTerm
 	}
 
 	ninHash := ""

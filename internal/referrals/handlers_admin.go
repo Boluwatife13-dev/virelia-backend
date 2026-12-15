@@ -35,7 +35,7 @@ func (h handlers) accept(c *gin.Context) {
 		"message":        "referral accepted",
 		"appointment_id": id,
 	}
-	httpx.Respond(c, 200, data, err, statusFor)
+	httpx.Respond(c, 200, data, err, nil)
 }
 
 func (h handlers) decline(c *gin.Context) {

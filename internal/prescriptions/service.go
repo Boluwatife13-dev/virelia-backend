@@ -7,6 +7,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"virelia/internal/platform/httpx"
 )
 
 type Service struct {
@@ -28,7 +30,7 @@ func (s *Service) patientID(
 	).Scan(&id)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrNoPatient
+		return "", httpx.ErrPatientNotFound
 	}
 
 	return id, err
@@ -59,7 +61,7 @@ func (s *Service) treated(
 	).Scan(&ok)
 
 	if err == nil && !ok {
-		return "", ErrNotTreating
+		return "", httpx.ErrNotTreating
 	}
 
 	return patient, err

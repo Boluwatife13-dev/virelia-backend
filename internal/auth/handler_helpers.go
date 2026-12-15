@@ -1,27 +1,10 @@
 package auth
 
 import (
-	"errors"
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+
+	"virelia/internal/platform/httpx"
 )
-
-var statusFor = map[error]int{
-	ErrExists:        http.StatusConflict,
-	ErrBadDOB:        http.StatusBadRequest,
-	ErrInvalidCode:   http.StatusBadRequest,
-	ErrWrongPassword: http.StatusBadRequest,
-	ErrWrongLogin:    http.StatusUnauthorized,
-	ErrInvalidToken:  http.StatusUnauthorized,
-	ErrNotVerified:   http.StatusForbidden,
-	ErrInactive:      http.StatusForbidden,
-	ErrUseKey:        http.StatusForbidden,
-	ErrBadClaim:      http.StatusBadRequest,
-	ErrTooYoung:      http.StatusForbidden,
-	ErrNotPatient:    http.StatusForbidden,
-}
-
 
 func on[T any](
 	status int,
@@ -30,9 +13,7 @@ func on[T any](
 	return func(c *gin.Context) {
 		var req T
 
-		err := c.ShouldBindJSON(&req)
-		if err != nil {
-			c.JSON(400, gin.H{"error": err.Error()})
+		if !httpx.Bind(c, &req) {
 			return
 		}
 
@@ -48,19 +29,7 @@ func respond(
 	data any,
 	err error,
 ) {
-	if err == nil {
-		c.JSON(status, data)
-		return
-	}
-
-	for known, code := range statusFor {
-		if errors.Is(err, known) {
-			c.JSON(code, gin.H{"error": known.Error()})
-			return
-		}
-	}
-
-	c.JSON(500, gin.H{"error": "something went wrong"})
+	httpx.Respond(c, status, data, err, nil)
 }
 
 func msg(text string) gin.H {

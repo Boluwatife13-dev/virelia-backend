@@ -34,7 +34,7 @@ func (s *Service) UploadAsHospital(
 	}
 
 	if !seen {
-		return "", ErrNotAllowed
+		return "", httpx.ErrFileNotAllowed
 	}
 
 	return s.save(ctx, newFile{
@@ -69,6 +69,6 @@ func HospitalRoutes(
 
 		data := gin.H{"message": "file uploaded", "id": id}
 
-		httpx.Respond(c, 201, data, err, statusFor)
+		httpx.Respond(c, 201, data, err, nil)
 	})
 }

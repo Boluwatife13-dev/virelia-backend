@@ -55,7 +55,6 @@ func (r *Repository) Search(
 		q.Name,
 		q.MaxFee,
 	)
-	
 
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[Doctor])
 }

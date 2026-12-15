@@ -6,6 +6,8 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"virelia/internal/platform/httpx"
 )
 
 const addChild = `
@@ -76,9 +78,9 @@ func (r *Repository) AddChild(
 
 	switch {
 	case errors.As(err, &pgErr) && pgErr.Code == "23505":
-		return ErrExists
+		return httpx.ErrPatientExists
 	case err == nil && tag.RowsAffected() == 0:
-		return ErrNoGuardian
+		return httpx.ErrGuardianNotFound
 	}
 
 	return err

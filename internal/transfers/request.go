@@ -7,6 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"virelia/internal/consent"
+
+	"virelia/internal/platform/httpx"
 )
 
 const myAppointment = `
@@ -46,7 +48,7 @@ func (s *Service) ForBooking(
 		err := tx.QueryRow(ctx, myAppointment, appointmentID, userID).
 			Scan(&patient, &here)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrNotFound
+			return httpx.ErrTransferNotFound
 		}
 		if err != nil {
 			return err

@@ -6,12 +6,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-)
 
-var (
-	ErrBadDocument = errors.New("upload a PDF, JPG or PNG under 5 MB")
-	ErrClosed      = errors.New("this application is no longer open")
-	ErrNoDocument  = errors.New("document not found")
+	"virelia/internal/platform/httpx"
 )
 
 const maxDocBytes = 5 << 20
@@ -44,7 +40,7 @@ func (s *Service) AddDocument(
 	up Upload,
 ) error {
 	if !docTypes[up.MimeType] || len(up.Data) > maxDocBytes {
-		return ErrBadDocument
+		return httpx.ErrBadDocument
 	}
 
 	id, t, err := s.repo.FindByTracking(ctx, code)
@@ -53,7 +49,7 @@ func (s *Service) AddDocument(
 	}
 
 	if t.Status != "pending" && t.Status != "checked" {
-		return ErrClosed
+		return httpx.ErrApplicationClosed
 	}
 
 	return s.repo.SaveDocument(ctx, id, up)
@@ -116,7 +112,7 @@ func (r *Repository) DocumentFile(
 	)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil, ErrNoDocument
+		return nil, nil, httpx.ErrDocumentNotFound
 	}
 
 	return &d, data, err

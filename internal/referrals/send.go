@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 type sendable struct {
@@ -30,7 +32,7 @@ func (s *Service) Send(
 		}
 
 		if typed != r.networkID {
-			return ErrWrongPatient
+			return httpx.ErrReferralWrongPatient
 		}
 
 		due := respondBy(r.urgency, time.Now())
@@ -60,7 +62,7 @@ func loadSendable(
 		&r.patient,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return r, ErrNotFound
+		return r, httpx.ErrReferralNotFound
 	}
 
 	return r, err

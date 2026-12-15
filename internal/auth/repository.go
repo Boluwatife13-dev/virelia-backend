@@ -7,11 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-)
 
-var (
-	ErrNotFound = errors.New("not found")
-	ErrExists   = errors.New("email, phone or NIN already registered")
+	"virelia/internal/platform/httpx"
 )
 
 type Repository struct {
@@ -110,9 +107,9 @@ func dbError(err error) error {
 
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		return ErrNotFound
+		return httpx.ErrAccountNotFound
 	case errors.As(err, &pgErr) && pgErr.Code == "23505":
-		return ErrExists
+		return httpx.ErrAccountExists
 	}
 
 	return err

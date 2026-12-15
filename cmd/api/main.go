@@ -2,7 +2,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
+	"net/http"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -17,6 +22,13 @@ import (
 func main() {
 	cfg := config.Load()
 
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		syscall.SIGINT,
+		syscall.SIGTERM,
+	)
+	defer stop()
+
 	db, err := database.Connect(cfg.DatabaseURL)
 	if err != nil {
 		log.Fatal("Database connection failed: ", err)
@@ -29,25 +41,53 @@ func main() {
 		APIKey: cfg.BrevoAPIKey,
 		From:   cfg.EmailFrom,
 	}
+
 	sms := notify.Termii{
 		APIKey:   cfg.TermiiAPIKey,
 		SenderID: cfg.SMSSenderID,
 		BaseURL:  cfg.TermiiURL,
 	}
 
-	go jobs.Start(context.Background(), db, mailer)
-	go prescriptions.StartReminders(context.Background(), db, sms)
+	go jobs.Start(ctx, db, mailer)
+	go prescriptions.StartReminders(ctx, db, sms)
 
-	router := gin.Default()
+	router := gin.New()
 
+	router.Use(gin.Logger())
+	router.Use(mw.Recover())
 	router.Use(mw.CORS(cfg.FrontendURLs))
 
 	setupRoutes(router, db, cfg)
 
-	log.Println("Virelia API running on port " + cfg.Port)
-
-	err = router.Run(":" + cfg.Port)
-	if err != nil {
-		log.Fatal("Server failed: ", err)
+	server := &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           router,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       60 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
 	}
+
+	go func() {
+		log.Println("Virelia API running on port " + cfg.Port)
+
+		err := server.ListenAndServe()
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal("Server failed: ", err)
+		}
+	}()
+
+	<-ctx.Done()
+
+	log.Println("Shutting down, finishing open requests")
+
+	done, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	err = server.Shutdown(done)
+	if err != nil {
+		log.Println("Shutdown error: ", err)
+	}
+
+	log.Println("Server stopped")
 }

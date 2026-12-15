@@ -6,11 +6,6 @@ import (
 	"virelia/internal/platform/httpx"
 )
 
-var statusFor = map[error]int{
-	ErrNoPatient: 404,
-	ErrNotFound:  404,
-}
-
 func PatientRoutes(
 	r *gin.RouterGroup,
 	s *Service,
@@ -28,7 +23,7 @@ func PatientRoutes(
 		me := c.GetString("user_id")
 		out, err := s.Check(c, me, c.Query("facility_id"))
 
-		httpx.Respond(c, 200, out, err, statusFor)
+		httpx.Respond(c, 200, out, err, nil)
 	})
 }
 
@@ -68,9 +63,9 @@ func AdminRoutes(
 }
 
 func send(c *gin.Context, list []Transfer, err error) {
-	httpx.Respond(c, 200, gin.H{"transfers": list}, err, statusFor)
+	httpx.Respond(c, 200, gin.H{"transfers": list}, err, nil)
 }
 
 func reply(c *gin.Context, msg string, err error) {
-	httpx.Respond(c, 200, gin.H{"message": msg}, err, statusFor)
+	httpx.Respond(c, 200, gin.H{"message": msg}, err, nil)
 }

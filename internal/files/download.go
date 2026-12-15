@@ -1,6 +1,10 @@
 package files
 
-import "context"
+import (
+	"context"
+
+	"virelia/internal/platform/httpx"
+)
 
 func (s *Service) DownloadMine(
 	ctx context.Context,
@@ -17,7 +21,7 @@ func (s *Service) DownloadMine(
 	}
 
 	if patient != m.patientID {
-		return nil, ErrNotFound
+		return nil, httpx.ErrFileNotFound
 	}
 
 	return s.load(ctx, fileID, m)

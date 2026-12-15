@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"time"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (s *Service) book(
@@ -18,7 +20,7 @@ func (s *Service) book(
 	}
 
 	if onlyFacility != "" && d.FacilityID != onlyFacility {
-		return "", ErrOtherHospital
+		return "", httpx.ErrOtherHospital
 	}
 
 	length := time.Duration(d.SlotMinutes) * time.Minute
@@ -50,7 +52,7 @@ func (s *Service) book(
 		return id, err
 	}
 
-	return "", ErrBadTime
+	return "", httpx.ErrBadSlot
 }
 
 func (s *Service) BookForMe(

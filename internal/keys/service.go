@@ -2,16 +2,8 @@ package keys
 
 import (
 	"context"
-	"errors"
 
 	"github.com/go-webauthn/webauthn/webauthn"
-)
-
-var (
-	ErrNotAdmin = errors.New("only platform admins use security keys")
-	ErrNoKey    = errors.New("no security key registered")
-	ErrBadKey   = errors.New("security key check failed")
-	ErrHasKey   = errors.New("you already have a key, log in with it")
 )
 
 // Tokens comes from the auth module. It reads the

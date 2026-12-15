@@ -26,7 +26,7 @@ func trackingRoutes(r *gin.RouterGroup, s *Service) {
 	a.GET("", func(c *gin.Context) {
 		t, err := s.Track(c, c.Param("code"))
 
-		httpx.Respond(c, 200, t, err, statusFor)
+		httpx.Respond(c, 200, t, err, nil)
 	})
 
 	a.POST("/documents", func(c *gin.Context) {
@@ -44,12 +44,12 @@ func readUpload(c *gin.Context) (Upload, error) {
 	file, err := c.FormFile("file")
 
 	if !kinds[kind] || err != nil || file.Size > maxDocBytes {
-		return Upload{}, ErrBadDocument
+		return Upload{}, httpx.ErrBadDocument
 	}
 
 	f, err := file.Open()
 	if err != nil {
-		return Upload{}, ErrBadDocument
+		return Upload{}, httpx.ErrBadDocument
 	}
 	defer f.Close()
 
@@ -72,7 +72,7 @@ func documentRoutes(p *gin.RouterGroup, s *Service) {
 
 		data := gin.H{"documents": list}
 
-		httpx.Respond(c, 200, data, err, statusFor)
+		httpx.Respond(c, 200, data, err, nil)
 	})
 
 	p.GET("/:id/documents/:docId", func(c *gin.Context) {
@@ -80,7 +80,7 @@ func documentRoutes(p *gin.RouterGroup, s *Service) {
 			c, c.Param("id"), c.Param("docId"),
 		)
 		if err != nil {
-			httpx.Respond(c, 200, nil, err, statusFor)
+			httpx.Respond(c, 200, nil, err, nil)
 			return
 		}
 

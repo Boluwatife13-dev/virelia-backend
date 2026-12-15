@@ -1,13 +1,13 @@
 package labs
 
 import (
-    "context"
-    "log"
-    "strings"
+	"context"
+	"log"
+	"strings"
 )
 
 func (s *Service) Collect(ctx context.Context, st Staff, id string) error {
-    return s.change(ctx, `
+	return s.change(ctx, `
         UPDATE lab_orders
         SET status = 'collected',
             collected_at = now(),
@@ -15,19 +15,19 @@ func (s *Service) Collect(ctx context.Context, st Staff, id string) error {
         WHERE id::text = $1
         AND facility_id = $3
         AND status = 'ordered'`,
-        id, st.ID, st.FacilityID)
+		id, st.ID, st.FacilityID)
 }
 
 func (s *Service) Result(
-    ctx context.Context,
-    st Staff,
-    id string,
-    req ResultRequest,
+	ctx context.Context,
+	st Staff,
+	id string,
+	req ResultRequest,
 ) error {
-    var phone *string
-    var test string
+	var phone *string
+	var test string
 
-    err := s.db.QueryRow(ctx, `
+	err := s.db.QueryRow(ctx, `
         UPDATE lab_orders l
         SET status = 'resulted',
             summary = $4,
@@ -42,27 +42,27 @@ func (s *Service) Result(
         AND l.facility_id = $3
         AND l.status IN ('ordered', 'collected')
         RETURNING COALESCE(u.phone, p.phone), l.test_name`,
-        id, st.ID, st.FacilityID,
-        strings.TrimSpace(req.Summary), req.Values, req.Abnormal,
-    ).Scan(&phone, &test)
+		id, st.ID, st.FacilityID,
+		strings.TrimSpace(req.Summary), req.Values, req.Abnormal,
+	).Scan(&phone, &test)
 
-    if err != nil {
-        return notFound(err)
-    }
+	if err != nil {
+		return notFound(err)
+	}
 
-    if phone != nil {
-        go s.textResult(*phone, test)
-    }
+	if phone != nil {
+		go s.textResult(*phone, test)
+	}
 
-    return nil
+	return nil
 }
 
 func (s *Service) textResult(phone, test string) {
-    text := "Virelia: your " + test +
-        " result is ready. Log in to view it."
+	text := "Virelia: your " + test +
+		" result is ready. Log in to view it."
 
-    err := s.sms.SendSMS(context.Background(), phone, text)
-    if err != nil {
-        log.Printf("lab result sms failed: %v", err)
-    }
+	err := s.sms.SendSMS(context.Background(), phone, text)
+	if err != nil {
+		log.Printf("lab result sms failed: %v", err)
+	}
 }

@@ -1,82 +1,84 @@
 package consult
 
 import (
-    "context"
-    "crypto/rand"
-    "encoding/hex"
-    "log"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"log"
+
+	"virelia/internal/platform/httpx"
 )
 
 const meetBase = "https://meet.jit.si/virelia-"
 
 func room() string {
-    b := make([]byte, 10)
-    rand.Read(b)
+	b := make([]byte, 10)
+	rand.Read(b)
 
-    return meetBase + hex.EncodeToString(b)
+	return meetBase + hex.EncodeToString(b)
 }
 
 func (s *Service) StartVideo(
-    ctx context.Context,
-    appointmentID, userID string,
+	ctx context.Context,
+	appointmentID, userID string,
 ) (string, error) {
-    v, err := s.visit(ctx, appointmentID, userID)
-    if err != nil {
-        return "", err
-    }
+	v, err := s.visit(ctx, appointmentID, userID)
+	if err != nil {
+		return "", err
+	}
 
-    if !v.IsDoctor {
-        return "", ErrNotDoctor
-    }
+	if !v.IsDoctor {
+		return "", httpx.ErrNotConsultDoctor
+	}
 
-    if v.Status != "booked" && v.Status != "checked_in" {
-        return "", ErrClosed
-    }
+	if v.Status != "booked" && v.Status != "checked_in" {
+		return "", httpx.ErrConsultClosed
+	}
 
-    if v.MeetingURL != nil {
-        return *v.MeetingURL, nil
-    }
+	if v.MeetingURL != nil {
+		return *v.MeetingURL, nil
+	}
 
-    url := room()
+	url := room()
 
-    _, err = s.db.Exec(ctx, `
+	_, err = s.db.Exec(ctx, `
         UPDATE appointments
         SET meeting_url = $2, updated_at = now()
         WHERE id::text = $1`,
-        appointmentID, url)
-    if err != nil {
-        return "", err
-    }
+		appointmentID, url)
+	if err != nil {
+		return "", err
+	}
 
-    if v.Phone != nil {
-        go s.textLink(*v.Phone, url)
-    }
+	if v.Phone != nil {
+		go s.textLink(*v.Phone, url)
+	}
 
-    return url, nil
+	return url, nil
 }
 
 func (s *Service) Video(
-    ctx context.Context,
-    appointmentID, userID string,
+	ctx context.Context,
+	appointmentID, userID string,
 ) (string, error) {
-    v, err := s.visit(ctx, appointmentID, userID)
-    if err != nil {
-        return "", err
-    }
+	v, err := s.visit(ctx, appointmentID, userID)
+	if err != nil {
+		return "", err
+	}
 
-    if v.MeetingURL == nil {
-        return "", ErrNoVideo
-    }
+	if v.MeetingURL == nil {
+		return "", httpx.ErrNoVideo
+	}
 
-    return *v.MeetingURL, nil
+	return *v.MeetingURL, nil
 }
 
 func (s *Service) textLink(phone, url string) {
-    text := "Virelia: your doctor has started your " +
-        "video consultation. Join here: " + url
+	text := "Virelia: your doctor has started your " +
+		"video consultation. Join here: " + url
 
-    err := s.sms.SendSMS(context.Background(), phone, text)
-    if err != nil {
-        log.Printf("video link sms failed: %v", err)
-    }
+	err := s.sms.SendSMS(context.Background(), phone, text)
+	if err != nil {
+		log.Printf("video link sms failed: %v", err)
+	}
 }

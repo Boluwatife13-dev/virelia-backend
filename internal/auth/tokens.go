@@ -5,13 +5,12 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-)
 
-var ErrInvalidToken = errors.New("invalid or expired token")
+	"virelia/internal/platform/httpx"
+)
 
 const (
 	loginIssuer     = "virelia"
@@ -48,7 +47,7 @@ func parseToken(token, issuer, secret string) (*Claims, error) {
 		jwt.WithExpirationRequired(),
 	)
 	if err != nil {
-		return nil, ErrInvalidToken
+		return nil, httpx.ErrInvalidToken
 	}
 
 	return claims, nil
@@ -72,7 +71,7 @@ func (s *Service) issueTokens(
 ) (*TokenPair, error) {
 	role, err := s.repo.RoleOf(ctx, userID)
 	if err != nil {
-		return nil, ErrInvalidToken
+		return nil, httpx.ErrInvalidToken
 	}
 
 	claims := Claims{Role: role.Name, FacilityID: role.FacilityID}

@@ -1,13 +1,7 @@
 package transfers
 
 import (
-	"errors"
 	"time"
-)
-
-var (
-	ErrNoPatient = errors.New("patient not found")
-	ErrNotFound  = errors.New("transfer not found or already handled")
 )
 
 type Transfer struct {

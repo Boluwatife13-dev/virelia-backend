@@ -1,12 +1,11 @@
 package guardians
 
 import (
-	"errors"
 	"strings"
 	"time"
-)
 
-var ErrNotChild = errors.New("the child must be under 18")
+	"virelia/internal/platform/httpx"
+)
 
 type IDs interface {
 	HashNIN(nin string) string
@@ -28,7 +27,7 @@ func (s *Service) newChild(c Child) (NewChild, error) {
 	adult := time.Now().AddDate(-18, 0, 0)
 
 	if err != nil || dob.After(time.Now()) || !dob.After(adult) {
-		return NewChild{}, ErrNotChild
+		return NewChild{}, httpx.ErrNotChild
 	}
 
 	n := NewChild{

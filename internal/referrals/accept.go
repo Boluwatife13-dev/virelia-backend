@@ -5,6 +5,8 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (s *Service) Accept(
@@ -17,7 +19,7 @@ func (s *Service) Accept(
 	err := s.repo.db.QueryRow(ctx, toAccept, id, facilityID).
 		Scan(&patient)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrNotFound
+		return "", httpx.ErrReferralNotFound
 	}
 	if err != nil {
 		return "", err
@@ -47,7 +49,7 @@ func (s *Service) finishAccept(
 		}
 
 		if tag.RowsAffected() == 0 {
-			return ErrNotFound
+			return httpx.ErrReferralNotFound
 		}
 
 		_, err = tx.Exec(ctx, attach, appointment, id, adminID)

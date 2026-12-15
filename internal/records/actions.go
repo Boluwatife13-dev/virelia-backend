@@ -1,6 +1,10 @@
 package records
 
-import "context"
+import (
+	"context"
+
+	"virelia/internal/platform/httpx"
+)
 
 func (s *Service) Add(
 	ctx context.Context,
@@ -45,7 +49,7 @@ func (s *Service) Correct(
 	}
 
 	if old.FacilityID != d.FacilityID {
-		return "", "", ErrNotAllowed
+		return "", "", httpx.ErrRecordNotAllowed
 	}
 
 	if err := s.mustTreat(ctx, d, old.PatientID); err != nil {
@@ -53,7 +57,7 @@ func (s *Service) Correct(
 	}
 
 	if latest, err := s.repo.isLatest(ctx, id); err != nil || !latest {
-		return "", "", ErrOldVersion
+		return "", "", httpx.ErrOldVersion
 	}
 
 	newID, err := s.repo.insert(ctx, newEntry{

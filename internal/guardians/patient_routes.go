@@ -18,7 +18,7 @@ func PatientRoutes(
 
 		data := gin.H{"children": list}
 
-		httpx.Respond(c, 200, data, err, statusFor)
+		httpx.Respond(c, 200, data, err, nil)
 	})
 
 	m.POST("", func(c *gin.Context) {

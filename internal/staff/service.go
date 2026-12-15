@@ -4,12 +4,11 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 
 	"virelia/internal/notify"
-)
 
-var ErrSelf = errors.New("you cannot do this to your own account")
+	"virelia/internal/platform/httpx"
+)
 
 type SessionEnder interface {
 	LogoutEverywhere(ctx context.Context, userID string) error
@@ -45,7 +44,7 @@ func (s *Service) Remove(
 	actorID string,
 ) error {
 	if userID == actorID {
-		return ErrSelf
+		return httpx.ErrSelf
 	}
 
 	err := s.repo.SetStatus(ctx, facilityID, userID, "removed")

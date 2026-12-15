@@ -6,21 +6,11 @@ import (
 	"virelia/internal/platform/httpx"
 )
 
-var statusFor = map[error]int{
-	ErrNoDoctor:      404,
-	ErrNoPatient:     404,
-	ErrNotFound:      404,
-	ErrTaken:         409,
-	ErrBadDate:       400,
-	ErrBadTime:       400,
-	ErrOtherHospital: 403,
-}
-
 func PublicRoutes(r *gin.RouterGroup, s *Service) {
 	r.GET("/doctors/:id/slots", func(c *gin.Context) {
 		slots, err := s.Slots(c, c.Param("id"), c.Query("date"))
 
-		httpx.Respond(c, 200, gin.H{"slots": slots}, err, statusFor)
+		httpx.Respond(c, 200, gin.H{"slots": slots}, err, nil)
 	})
 }
 
@@ -55,15 +45,15 @@ func PatientRoutes(
 }
 
 func send(c *gin.Context, list []Appointment, err error) {
-	httpx.Respond(c, 200, gin.H{"appointments": list}, err, statusFor)
+	httpx.Respond(c, 200, gin.H{"appointments": list}, err, nil)
 }
 
 func booked(c *gin.Context, id string, err error) {
 	data := gin.H{"message": "appointment booked", "id": id}
 
-	httpx.Respond(c, 201, data, err, statusFor)
+	httpx.Respond(c, 201, data, err, nil)
 }
 
 func reply(c *gin.Context, msg string, err error) {
-	httpx.Respond(c, 200, gin.H{"message": msg}, err, statusFor)
+	httpx.Respond(c, 200, gin.H{"message": msg}, err, nil)
 }

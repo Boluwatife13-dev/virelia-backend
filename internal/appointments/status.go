@@ -1,6 +1,10 @@
 package appointments
 
-import "context"
+import (
+	"context"
+
+	"virelia/internal/platform/httpx"
+)
 
 type change struct {
 	ID          string
@@ -27,7 +31,7 @@ func (r *Repository) setStatus(ctx context.Context, c change) error {
 		c.ID, c.To, c.From, c.ScopeValue, c.ByUser, c.Reason)
 
 	if err == nil && tag.RowsAffected() == 0 {
-		return ErrNotFound
+		return httpx.ErrAppointmentNotFound
 	}
 
 	return err

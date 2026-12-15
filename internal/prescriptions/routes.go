@@ -1,20 +1,11 @@
 package prescriptions
 
 import (
-	"errors"
-
 	"github.com/gin-gonic/gin"
 
 	"virelia/internal/audit"
 	"virelia/internal/platform/httpx"
 )
-
-var statusFor = map[error]int{
-	ErrNoPatient:   404,
-	ErrNotTreating: 403,
-	ErrNotFound:    404,
-	ErrDuplicate:   409,
-}
 
 func doctorOf(c *gin.Context) Doctor {
 	return Doctor{
@@ -24,17 +15,7 @@ func doctorOf(c *gin.Context) Doctor {
 }
 
 func respond(c *gin.Context, status int, data any, err error) {
-	var allergy *AllergyError
-
-	if errors.As(err, &allergy) {
-		c.JSON(409, gin.H{
-			"error":     allergy.Error(),
-			"allergies": allergy.Matches,
-		})
-		return
-	}
-
-	httpx.Respond(c, status, data, err, statusFor)
+	httpx.Respond(c, status, data, err, nil)
 }
 
 func logView(c *gin.Context, a *audit.Service, action, patient string) {

@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"virelia/internal/platform/httpx"
 )
 
 type Termii struct {
@@ -53,7 +55,7 @@ func (t Termii) SendSMS(ctx context.Context, to, message string) error {
 	defer res.Body.Close()
 
 	if res.StatusCode >= 300 {
-		return fmt.Errorf("termii returned %d", res.StatusCode)
+		return fmt.Errorf("%w: termii returned %d", httpx.ErrSMSFailed, res.StatusCode)
 	}
 
 	return nil

@@ -7,6 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"virelia/internal/consent"
+
+	"virelia/internal/platform/httpx"
 )
 
 func (s *Service) Withdraw(
@@ -19,7 +21,7 @@ func (s *Service) Withdraw(
 		err := tx.QueryRow(ctx, mineToWithdraw, id, userID).
 			Scan(&appointment)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrNotFound
+			return httpx.ErrReferralNotFound
 		}
 		if err != nil {
 			return err

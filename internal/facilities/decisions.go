@@ -7,17 +7,6 @@ import (
 	"virelia/internal/staff"
 )
 
-func (s *Service) Check(
-	ctx context.Context,
-	id string,
-	adminID string,
-	note string,
-) error {
-	_, err := s.repo.Check(ctx, id, adminID, note)
-
-	return err
-}
-
 func (s *Service) Approve(
 	ctx context.Context,
 	id string,
