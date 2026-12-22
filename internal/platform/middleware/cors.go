@@ -15,6 +15,7 @@ func CORS(allowed []string) gin.HandlerFunc {
 
 		if slices.Contains(allowed, origin) {
 			h.Set("Access-Control-Allow-Origin", origin)
+			h.Set("Access-Control-Allow-Credentials", "true")
 
 			h.Set(
 				"Access-Control-Allow-Methods",

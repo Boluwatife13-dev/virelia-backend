@@ -91,7 +91,7 @@ type ChangePasswordRequest struct {
 }
 
 type TokenRequest struct {
-	RefreshToken string `json:"refresh_token" binding:"required"`
+	RefreshToken string `json:"refresh_token"`
 }
 
 type TokenPair struct {

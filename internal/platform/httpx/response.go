@@ -20,5 +20,7 @@ func Respond(
 		return
 	}
 
+	setCookies(c, data)
+
 	c.JSON(status, data)
 }

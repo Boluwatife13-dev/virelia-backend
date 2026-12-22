@@ -51,7 +51,7 @@ func setupRoutes(
 
 	api.Use(audit.Middleware(s.audit))
 
-	login := mw.RequireLogin(cfg.JWTSecret)
+	login := mw.RequireLogin(cfg.JWTSecret, cfg.FrontendURLs)
 
 	hospitalAdmin := mw.RequireRole(auth.RoleHospitalAdmin)
 	platformAdmin := mw.RequireRole(auth.RolePlatformAdmin)

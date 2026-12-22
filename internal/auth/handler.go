@@ -75,13 +75,13 @@ func Routes(
 		func(c ctx, req TokenRequest) (any, error) {
 			agent := c.Request.UserAgent()
 
-			return s.Refresh(c, req.RefreshToken, agent, c.ClientIP())
+			return s.Refresh(c, refreshFrom(c, req), agent, c.ClientIP())
 		},
 	))
 
 	a.POST("/logout", on(200,
 		func(c ctx, req TokenRequest) (any, error) {
-			err := s.Logout(c, req.RefreshToken)
+			err := s.Logout(c, signOut(c, req))
 
 			return msg("logged out"), err
 		},
