@@ -311,3 +311,6 @@ func fieldMessage(f validator.FieldError) string {
 }
 
 var ErrSearchTooShort = newError(400, "type at least 3 characters to search")
+
+var ErrChooseHospital = newError(400, "choose a hospital first")
+var ErrNotYourHospital = newError(403, "you can only see doctors at your own hospitals")

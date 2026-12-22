@@ -38,6 +38,7 @@ func Routes(
 	p := r.Group("/platform/facilities", guards...)
 
 	documentRoutes(p, s)
+	resendRoutes(p, s)
 
 	p.GET("", func(c *gin.Context) {
 		list, err := s.List(c, c.Query("status"))

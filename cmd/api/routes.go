@@ -75,9 +75,9 @@ func setupRoutes(
 
 	keys.Routes(api, s.keys, login, platformAdmin)
 
-	directory.Routes(api, s.directory, login, doctor)
+	directory.Routes(api.Group("", login), s.directory, doctor)
 
-	appointments.PublicRoutes(api, s.appointments)
+	appointments.PublicRoutes(api.Group("", login), s.appointments)
 	appointments.PatientRoutes(api, s.appointments, s.transfers, login, patient)
 	appointments.DeskRoutes(api, s.appointments, login, frontDesk)
 	appointments.DoctorRoutes(api, s.appointments, login, doctor)

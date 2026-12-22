@@ -26,6 +26,7 @@ func (s *Service) SendInvite(ctx context.Context, in Invite) error {
 
 	body := `<p>You've been invited to Virelia.</p>` +
 		`<p><a href="` + link + `">Accept your invite</a></p>` +
+		`<p>Invite code: <b>` + token + `</b></p>` +
 		`<p>This link expires in 72 hours.</p>`
 
 	return s.mailer.Send(ctx, in.Email, "Your Virelia invite", body)
