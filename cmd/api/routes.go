@@ -9,6 +9,7 @@ import (
     "virelia/internal/appointments"
     "virelia/internal/audit"
     "virelia/internal/auth"
+	"virelia/internal/avatar"
     "virelia/internal/care"
     "virelia/internal/consult"
 	"virelia/internal/contact"
@@ -51,6 +52,8 @@ func setupRoutes(
     api.Use(audit.Middleware(s.audit))
 
     login := mw.RequireLogin(cfg.JWTSecret, cfg.FrontendURLs)
+
+	avatar.Routes(api, db, login)
 
 	contact.Routes(api, notify.Brevo{APIKey: cfg.BrevoAPIKey, From: cfg.EmailFrom}, cfg.EmailFrom)
 

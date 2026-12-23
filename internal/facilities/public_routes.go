@@ -8,6 +8,8 @@ import (
 
 // PublicRoutes: anyone can open a hospital's page.
 func PublicRoutes(r *gin.RouterGroup, s *Service) {
+	listRoute(r, s)
+
 	r.GET("/facilities/:id", func(c *gin.Context) {
 		h, err := s.Public(c, c.Param("id"))
 
