@@ -101,6 +101,7 @@ func setupRoutes(
 
     prescriptions.DoctorRoutes(api, s.prescriptions, s.audit, login, doctor)
     prescriptions.DeskRoutes(api, s.prescriptions, login, frontDesk)
+	prescriptions.DeskList(api, s.prescriptions, login, frontDesk)
     prescriptions.PatientRoutes(api, s.prescriptions, login, patient)
 
     labs.DoctorRoutes(api, s.labs, s.audit, login, doctor)
