@@ -42,11 +42,13 @@ func main() {
 		From:   cfg.EmailFrom,
 	}
 
-	sms := notify.Termii{
+	termii := notify.Termii{
 		APIKey:   cfg.TermiiAPIKey,
 		SenderID: cfg.SMSSenderID,
 		BaseURL:  cfg.TermiiURL,
 	}
+
+	sms := notify.Texts{DB: db, Mail: mailer, SMS: termii}
 
 	go jobs.Start(ctx, db, mailer)
 	go prescriptions.StartReminders(ctx, db, sms)

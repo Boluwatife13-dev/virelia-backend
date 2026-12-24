@@ -112,11 +112,13 @@ func buildServices(
 		log.Fatal(err)
 	}
 
-	sms := notify.Termii{
+	termii := notify.Termii{
 		APIKey:   cfg.TermiiAPIKey,
 		SenderID: cfg.SMSSenderID,
 		BaseURL:  cfg.TermiiURL,
 	}
+
+	sms := notify.Texts{DB: db, Mail: mailer, SMS: termii}
 
 	appointmentService := appointments.NewService(
 		appointments.NewRepository(db),
